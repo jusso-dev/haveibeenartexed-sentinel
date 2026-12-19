@@ -1,0 +1,82 @@
+{
+ "name": "AZFWNetworkRule",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "Action",
+   "type": "string"
+  },
+  {
+   "name": "ActionReason",
+   "type": "string"
+  },
+  {
+   "name": "DestinationIp",
+   "type": "string"
+  },
+  {
+   "name": "DestinationPort",
+   "type": "int"
+  },
+  {
+   "name": "Policy",
+   "type": "string"
+  },
+  {
+   "name": "Protocol",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "Rule",
+   "type": "string"
+  },
+  {
+   "name": "RuleCollection",
+   "type": "string"
+  },
+  {
+   "name": "RuleCollectionGroup",
+   "type": "string"
+  },
+  {
+   "name": "SourceIp",
+   "type": "string"
+  },
+  {
+   "name": "SourcePort",
+   "type": "int"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "_TimeReceived",
+   "type": "datetime"
+  },
+  {
+   "name": "_ItemId",
+   "type": "string"
+  }
+ ]
+}

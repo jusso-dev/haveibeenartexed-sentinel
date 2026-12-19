@@ -1,0 +1,61 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    name: Watchlists, STIX and ARM template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.2 stix2-validator==3.2.0
+      - name: Unit and data tests
+        run: python -m unittest -v tests/test_build.py
+      - name: Generated files are up to date
+        run: |
+          python scripts/build_arm.py --check
+          python scripts/build_attribution.py
+          git diff --exit-code -- ATTRIBUTION.md
+      - name: STIX 2.1 (OASIS validator)
+        run: python tests/validate_stix.py stix/artex-iocs.json stix/artex-iocs-high.json
+
+  kql:
+    # Microsoft's Kusto.Language parser checks every query against the real Sentinel and Defender XDR
+    # table schemas in tools/schemas: syntax, unknown tables, columns and functions, and type errors.
+    name: KQL (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet run --project tools/KqlValidator -c Release -- .
+
+  arm-ttk:
+    name: ARM template (arm-ttk)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test-AzTemplate
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/Azure/arm-ttk.git $env:RUNNER_TEMP/arm-ttk
+          Import-Module "$env:RUNNER_TEMP/arm-ttk/arm-ttk/arm-ttk.psd1"
+          $results = Test-AzTemplate -TemplatePath ./deploy
+          $failed = $results | Where-Object { -not $_.Passed }
+          $results | Format-Table Name, Passed -AutoSize | Out-String | Write-Host
+          if ($failed) { $failed | ForEach-Object { $_.Errors } ; exit 1 }

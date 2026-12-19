@@ -1,0 +1,39 @@
+Alias,Reporter
+Cisco Talos IOCs,Cisco Talos
+ReversingLabs IOC CSV,ReversingLabs
+Censys (pivot),Censys
+Shodan (pivot),Shodan
+FBI FLASH-20261113-001,FBI FLASH 20261113-001
+FBI FLASH-20261113-001 (CSV),FBI FLASH 20261113-001
+FBI PSA I-120526-PSA,FBI PSA I-120526-PSA
+Microsoft,Microsoft Threat Intelligence
+Unit 42,Palo Alto Unit 42
+DIVD (LinkedIn),DIVD
+DIVD/Merlon forensic report,DIVD and Merlon
+arcticwolf.com,Arctic Wolf Labs
+socradar.io,SOCRadar
+group-ib.com,Group-IB
+esentire.com,eSentire
+blackpointcyber.com,Blackpoint Cyber
+chainstack.com,Chainstack
+accenture.github.io,Accenture
+atos.ai,Atos
+cynet.com,Cynet
+cypho.io,Cypho
+fieldeffect.com,Field Effect
+infrawatch.com,InfraWatch
+norforge.com,Norforge
+safedep.io,SafeDep
+sophos.com,Sophos
+zafran.io,Zafran
+hunt.io,Hunt.io
+huntback,Huntback
+abhisecurity.com,Abhi Security
+cyber-threat.net,cyber-threat.net
+ddaily.co.kr,Digital Daily (ddaily.co.kr)
+x.com,Researcher posts on X
+github.com,GitHub researcher reports
+ThreatDefence console list,ThreatDefence
+ThreatDefence proxy pool,ThreatDefence
+ThreatDefence review of the ARTEX source code,ThreatDefence
+ThreatDefence review of the AntiFox source code,ThreatDefence

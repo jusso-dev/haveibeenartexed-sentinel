@@ -1,0 +1,206 @@
+{
+ "name": "W3CIISLog",
+ "source": "Microsoft Sentinel table schema (Microsoft.Azure.Sentinel.KustoServices 7.1.0)",
+ "columns": [
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "FileUri",
+   "type": "string"
+  },
+  {
+   "name": "FileOffset",
+   "type": "int"
+  },
+  {
+   "name": "StorageAccount",
+   "type": "string"
+  },
+  {
+   "name": "AzureDeploymentID",
+   "type": "string"
+  },
+  {
+   "name": "Role",
+   "type": "string"
+  },
+  {
+   "name": "RoleInstance",
+   "type": "string"
+  },
+  {
+   "name": "Date",
+   "type": "string"
+  },
+  {
+   "name": "Time",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "sSiteName",
+   "type": "string"
+  },
+  {
+   "name": "sComputerName",
+   "type": "string"
+  },
+  {
+   "name": "sIP",
+   "type": "string"
+  },
+  {
+   "name": "csMethod",
+   "type": "string"
+  },
+  {
+   "name": "csUriStem",
+   "type": "string"
+  },
+  {
+   "name": "csUriQuery",
+   "type": "string"
+  },
+  {
+   "name": "sPort",
+   "type": "int"
+  },
+  {
+   "name": "csUserName",
+   "type": "string"
+  },
+  {
+   "name": "cIP",
+   "type": "string"
+  },
+  {
+   "name": "csVersion",
+   "type": "string"
+  },
+  {
+   "name": "csUserAgent",
+   "type": "string"
+  },
+  {
+   "name": "csCookie",
+   "type": "string"
+  },
+  {
+   "name": "csReferer",
+   "type": "string"
+  },
+  {
+   "name": "csHost",
+   "type": "string"
+  },
+  {
+   "name": "scStatus",
+   "type": "string"
+  },
+  {
+   "name": "scSubStatus",
+   "type": "string"
+  },
+  {
+   "name": "scWin32Status",
+   "type": "string"
+  },
+  {
+   "name": "scBytes",
+   "type": "long"
+  },
+  {
+   "name": "csBytes",
+   "type": "long"
+  },
+  {
+   "name": "TimeTaken",
+   "type": "long"
+  },
+  {
+   "name": "Computer",
+   "type": "string"
+  },
+  {
+   "name": "MG",
+   "type": "string"
+  },
+  {
+   "name": "ManagementGroupName",
+   "type": "string"
+  },
+  {
+   "name": "MaliciousIP",
+   "type": "string"
+  },
+  {
+   "name": "IndicatorThreatType",
+   "type": "string"
+  },
+  {
+   "name": "Description",
+   "type": "string"
+  },
+  {
+   "name": "TLPLevel",
+   "type": "string"
+  },
+  {
+   "name": "Confidence",
+   "type": "string"
+  },
+  {
+   "name": "Severity",
+   "type": "int"
+  },
+  {
+   "name": "FirstReportedDateTime",
+   "type": "string"
+  },
+  {
+   "name": "LastReportedDateTime",
+   "type": "string"
+  },
+  {
+   "name": "IsActive",
+   "type": "string"
+  },
+  {
+   "name": "ReportReferenceLink",
+   "type": "string"
+  },
+  {
+   "name": "AdditionalInformation",
+   "type": "string"
+  },
+  {
+   "name": "RemoteIPLongitude",
+   "type": "real"
+  },
+  {
+   "name": "RemoteIPLatitude",
+   "type": "real"
+  },
+  {
+   "name": "RemoteIPCountry",
+   "type": "string"
+  }
+ ]
+}

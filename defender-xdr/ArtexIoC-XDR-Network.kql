@@ -1,0 +1,43 @@
+// ARTEX IoC - Defender XDR advanced hunting: endpoint and identity connections to or from ARTEX addresses,
+// domains and URLs. Needs no Sentinel: reads the daily IoC lists straight from
+// https://github.com/jusso-dev/haveibeenartexed-sentinel. Default lookback 7 days; set lookback as needed.
+// To make it a custom detection rule, set lookback = 1h and run it every hour.
+let lookback = 7d;
+let minConfidence = dynamic(['high', 'medium']);
+let IpIoc = externaldata(Indicator: string, IndicatorType: string, MatchType: string, Keyword: string, Confidence: string,
+    Category: string, Port: string, FirstSeen: string, LastSeen: string, Added: string, Sources: string,
+    Reference: string, Context: string)
+    [h@'https://raw.githubusercontent.com/jusso-dev/haveibeenartexed-sentinel/main/watchlists/ArtexIoC_IP.csv'] with (format = 'csv', ignoreFirstRecord = true)
+    | where Confidence in (minConfidence);
+let DomainIoc = externaldata(Indicator: string, IndicatorType: string, MatchType: string, Keyword: string, Confidence: string,
+    Category: string, Port: string, FirstSeen: string, LastSeen: string, Added: string, Sources: string,
+    Reference: string, Context: string)
+    [h@'https://raw.githubusercontent.com/jusso-dev/haveibeenartexed-sentinel/main/watchlists/ArtexIoC_Domain.csv'] with (format = 'csv', ignoreFirstRecord = true)
+    | where Confidence in (minConfidence)
+    | extend Indicator = tolower(Indicator);
+let IpAddr = IpIoc | where IndicatorType in ('ipv4', 'ipv6');
+let IpRanges = toscalar(IpIoc | where IndicatorType == 'cidr' | summarize make_list(Indicator));
+let Net = DeviceNetworkEvents
+    | where Timestamp > ago(lookback)
+    | where RemoteIPType == 'Public' or isnotempty(RemoteUrl);
+let ByIp = union
+    (Net | lookup kind=inner (IpAddr | project RemoteIP = Indicator, Confidence, Category, Sources, Reference, Context) on RemoteIP
+        | extend Matched = RemoteIP),
+    (Net | where ipv4_is_in_any_range(RemoteIP, IpRanges)
+        | mv-apply Range = IpRanges to typeof(string) on (where ipv4_is_in_range(RemoteIP, Range) | take 1)
+        | lookup kind=inner (IpIoc | project Range = Indicator, Confidence, Category, Sources, Reference, Context) on Range
+        | extend Matched = Range);
+let ByDomain = Net
+    | where isnotempty(RemoteUrl)
+    | extend Host = tolower(tostring(parse_url(iff(RemoteUrl contains '://', RemoteUrl, strcat('http://', RemoteUrl))).Host))
+    | extend Labels = split(Host, '.')
+    | mv-expand with_itemindex = Index Label = Labels to typeof(string)
+    | extend Candidate = strcat_array(array_slice(Labels, Index, -1), '.')
+    | where Candidate contains '.'
+    | lookup kind=inner (DomainIoc | project Candidate = Indicator, Confidence, Category, Sources, Reference, Context) on Candidate
+    | extend Matched = Candidate;
+union ByIp, ByDomain
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, RemoteIP, RemotePort, RemoteUrl, LocalIP,
+    InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName, Matched, Confidence,
+    Category, Sources, Reference, Context
+| sort by Timestamp desc

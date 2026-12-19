@@ -1,0 +1,81 @@
+id: 661c9b3e-dff2-5b8d-abf4-b61716c7fdf6
+name: ARTEX IoC hunt - ARTEX file hashes and artifacts on endpoints in the last 30 days
+description: |
+  Retro-hunt across Defender for Endpoint file, process and image load events for every hash in
+  ArtexIoC_FileHash and every file name, path, folder and command-line marker in ArtexIoC_Artifact,
+  at all confidence levels. One row per device and indicator.
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceFileEvents
+      - DeviceProcessEvents
+tactics:
+  - Execution
+  - Persistence
+relevantTechniques:
+  - T1059
+  - T1505.003
+query: |
+  let lookback = 30d;
+  let Hash = _GetWatchlist('ArtexIoC_FileHash')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''));
+  let Hashes = toscalar(Hash | summarize make_set(IocValue));
+  let Art = _GetWatchlist('ArtexIoC_Artifact')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocMatch = tostring(column_ifexists('MatchType', '')), IocConfidence = tostring(column_ifexists('Confidence', '')),
+          IocSources = tostring(column_ifexists('Sources', '')), IocReference = tostring(column_ifexists('Reference', '')),
+          IocContext = tostring(column_ifexists('Context', ''))
+      | where IocType in ('file_name', 'file_path', 'folder', 'marker');
+  let Patterns = toscalar(Art | summarize make_list(bag_pack('v', IocValue, 'm', IocMatch, 't', IocType)));
+  // Prefilter: one case-insensitive regex of every pattern, metacharacters escaped, globs as .* and file
+  // names anchored after a path separator,
+  // so no pattern is missed by whole-word matching. The exact match type is applied afterwards.
+  let Prefilter = toscalar(Art
+      | extend Rx = replace_string(replace_regex(IocValue, @'([\\^$.|?+()\[\]{}])', @'\\\1'), '*', '.*')
+      | extend Rx = iff(IocType == 'file_name', strcat(@'(^|[\\/])', Rx), Rx)
+      | summarize Alt = strcat_array(make_set(Rx), '|'), N = count()
+      | project iff(N == 0, @'[^\s\S]', strcat('(?i)(', Alt, ')')));
+  let Events = materialize(union isfuzzy=true
+      (DeviceFileEvents | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'DeviceFileEvents', DeviceName, FileName, FolderPath, CommandLine = '', SHA256, SHA1, MD5),
+      (DeviceProcessEvents | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'DeviceProcessEvents', DeviceName, FileName, FolderPath, CommandLine = ProcessCommandLine, SHA256, SHA1, MD5),
+      (DeviceImageLoadEvents | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'DeviceImageLoadEvents', DeviceName, FileName, FolderPath, CommandLine = '', SHA256, SHA1, MD5)
+      | where SHA256 in (Hashes) or SHA1 in (Hashes) or MD5 in (Hashes)
+          or FolderPath matches regex Prefilter or CommandLine matches regex Prefilter);
+  let HashHits = Events
+      | extend IocValue = case(SHA256 in (Hashes), SHA256, SHA1 in (Hashes), SHA1, MD5)
+      | lookup kind=inner Hash on IocValue
+      | extend IocMatch = 'exact';
+  let ArtHits = Events
+      | extend LowName = tolower(FileName), LowPath = tolower(FolderPath), LowCmd = tolower(CommandLine)
+      | mv-apply P = Patterns on (
+          extend v = tostring(P.v), m = tostring(P.m), t = tostring(P.t)
+          | extend Head = tostring(split(v, '*')[0]), Tail = tostring(split(v, '*')[1])
+          | where (t == 'file_name' and m == 'exact' and LowName == v)
+              or (t == 'file_name' and m == 'prefix' and LowName startswith v)
+              or (t == 'file_name' and m == 'suffix' and LowName endswith v)
+              or (t == 'file_name' and m == 'glob' and LowName startswith Head and LowName endswith Tail)
+              or (t == 'file_path' and (LowPath endswith v or LowPath endswith replace_string(v, '\\temp\\', '\\appdata\\local\\temp\\')))
+              or (t == 'folder' and LowPath contains v)
+              or (t == 'marker' and LowCmd contains v)
+          | top 1 by strlen(v) desc
+          | project IocValue = v, IocMatch = m, IocType = t)
+      | lookup kind=inner Art on IocValue, IocMatch, IocType;
+  union HashHits, ArtHits
+  | summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Events = count(), FileNames = make_set(FileName, 10),
+      FolderPaths = make_set(FolderPath, 10), CommandLines = make_set(CommandLine, 5), SeenIn = make_set(SourceTable)
+      by DeviceName, IocValue, IocType, IocMatch, IocConfidence, IocSources, IocReference, IocContext
+  | extend Rank = case(IocConfidence == 'high', 3, IocConfidence == 'medium', 2, 1)
+  | sort by Rank desc, Events desc
+  | project-away Rank
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,10 @@
+Type,Value,MaxConfidence,Reason
+# Caps the confidence of an indicator whatever a feed says. Type: ip | domain | url | user_agent | file_name | marker | uri_marker | sha256
+domain,webhook.site,low,Public request-capture service: abused by ARTEX for exfiltration proofs but used by many developers
+domain,dnslog.cn,low,Public out-of-band DNS service: abused by ARTEX but also by every scanner and researcher
+domain,trycloudflare.com,low,Cloudflare quick tunnels are shared infrastructure
+user_agent,admin-probe/1.0,medium,Generic name; reported once
+user_agent,azure-toolkit/1.0,low,Generic name that legitimate tooling could send
+user_agent,graph-worker/1.0,low,Generic name that legitimate tooling could send
+user_agent,nginx-ssl early hints,low,Generic name that legitimate tooling could send
+uri_marker,/a.aspx,low,Very short path; seen on many sites

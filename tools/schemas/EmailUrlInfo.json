@@ -1,0 +1,62 @@
+{
+ "name": "EmailUrlInfo",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "_BilledSize",
+   "type": "real"
+  },
+  {
+   "name": "_IsBillable",
+   "type": "string"
+  },
+  {
+   "name": "NetworkMessageId",
+   "type": "string"
+  },
+  {
+   "name": "ReportId",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "Url",
+   "type": "string"
+  },
+  {
+   "name": "UrlChainId",
+   "type": "string"
+  },
+  {
+   "name": "UrlChainPosition",
+   "type": "int"
+  },
+  {
+   "name": "UrlDomain",
+   "type": "string"
+  },
+  {
+   "name": "UrlLocation",
+   "type": "string"
+  },
+  {
+   "name": "Timestamp",
+   "type": "datetime"
+  }
+ ]
+}

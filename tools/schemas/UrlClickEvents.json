@@ -1,0 +1,86 @@
+{
+ "name": "UrlClickEvents",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "AccountUpn",
+   "type": "string"
+  },
+  {
+   "name": "ActionType",
+   "type": "string"
+  },
+  {
+   "name": "AppName",
+   "type": "string"
+  },
+  {
+   "name": "AppVersion",
+   "type": "string"
+  },
+  {
+   "name": "DetectionMethods",
+   "type": "string"
+  },
+  {
+   "name": "IPAddress",
+   "type": "string"
+  },
+  {
+   "name": "IsClickedThrough",
+   "type": "bool"
+  },
+  {
+   "name": "NetworkMessageId",
+   "type": "string"
+  },
+  {
+   "name": "ReportId",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "ThreatTypes",
+   "type": "string"
+  },
+  {
+   "name": "Timestamp",
+   "type": "datetime"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "Url",
+   "type": "string"
+  },
+  {
+   "name": "UrlChain",
+   "type": "string"
+  },
+  {
+   "name": "Workload",
+   "type": "string"
+  },
+  {
+   "name": "_BilledSize",
+   "type": "real"
+  },
+  {
+   "name": "_IsBillable",
+   "type": "string"
+  }
+ ]
+}

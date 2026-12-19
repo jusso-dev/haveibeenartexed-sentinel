@@ -1,0 +1,13 @@
+Type,Value,Reason
+domain,api.anthropic.com,LLM API used by everyone; listed by feeds as ARTEX model backend
+domain,api.deepseek.com,LLM API used by everyone; listed by feeds as ARTEX model backend
+domain,open.bigmodel.cn,LLM API used by everyone; listed by feeds as ARTEX model backend
+domain,api.x.ai,LLM API used by everyone; listed by feeds as ARTEX model backend
+domain,api.openai.com,LLM API used by everyone
+domain,api.keenable.ai,Search API used by ARTEX and many others
+domain,api.github.com,GitHub API
+domain,github.com,GitHub
+domain,raw.githubusercontent.com,GitHub content
+domain,api.db-ip.com,IP geolocation API
+domain,example.com,Documentation domain
+domain,example.local,Documentation domain

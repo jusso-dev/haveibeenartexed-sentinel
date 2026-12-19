@@ -1,0 +1,122 @@
+id: df463e92-1756-5f7f-be7b-92e973652709
+name: ARTEX IoC - IP address in Defender XDR device, identity and cloud app events
+description: |
+  Matches remote addresses in Microsoft Defender XDR data against the ArtexIoC_IP watchlist: endpoint
+  network connections (outbound to an ARTEX console, proxy or C2, or inbound from an ARTEX attack source),
+  remote logons to devices, identity logons seen by Defender for Identity, and Defender for Cloud Apps
+  activity. Single addresses and CIDR ranges are both matched. Alerts on high and medium confidence
+  indicators; failed connection attempts to a medium confidence address are left to the hunting queries.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceNetworkEvents
+      - DeviceLogonEvents
+      - IdentityLogonEvents
+      - CloudAppEvents
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+  - InitialAccess
+  - LateralMovement
+relevantTechniques:
+  - T1071
+  - T1190
+  - T1078
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let Ioc = _GetWatchlist('ArtexIoC_IP')
+      | project IocValue = tostring(column_ifexists('Indicator', '')), IocType = tostring(column_ifexists('IndicatorType', '')), IocConfidence = tostring(column_ifexists('Confidence', '')),
+          IocCategory = tostring(column_ifexists('Category', '')), IocPorts = tostring(column_ifexists('Port', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium');
+  let IocAddr = Ioc | where IocType in ('ipv4', 'ipv6');
+  let IocCidr = Ioc | where IocType == 'cidr'; // IPv4 ranges. IPv6 ranges (cidr6) are matched by the 30-day hunt.
+  let IocRanges = toscalar(IocCidr | summarize make_list(IocValue));
+  let Events = materialize(union isfuzzy=true
+      (DeviceNetworkEvents
+          | where ingestion_time() > ago(window)
+          | where RemoteIPType == 'Public' or isempty(RemoteIPType)
+          | project TimeGenerated, SourceTable = 'DeviceNetworkEvents', RemoteIp = RemoteIP,
+              RemotePort = tostring(RemotePort), DeviceName, DeviceId, Account = InitiatingProcessAccountName,
+              Process = InitiatingProcessFileName, CommandLine = InitiatingProcessCommandLine, ActionType,
+              Succeeded = ActionType in ('ConnectionSuccess', 'InboundConnectionAccepted', 'ConnectionAcknowledged')),
+      (DeviceLogonEvents
+          | where ingestion_time() > ago(window)
+          | where isnotempty(RemoteIP) and RemoteIPType == 'Public'
+          | project TimeGenerated, SourceTable = 'DeviceLogonEvents', RemoteIp = RemoteIP,
+              RemotePort = tostring(RemotePort), DeviceName, DeviceId, Account = strcat(AccountDomain, '\\', AccountName),
+              Process = LogonType, CommandLine = '', ActionType, Succeeded = ActionType == 'LogonSuccess'),
+      (IdentityLogonEvents
+          | where ingestion_time() > ago(window)
+          | where isnotempty(IPAddress)
+          | project TimeGenerated, SourceTable = 'IdentityLogonEvents', RemoteIp = IPAddress, RemotePort = '',
+              DeviceName = DestinationDeviceName, DeviceId = '', Account = AccountUpn, Process = Application,
+              CommandLine = Protocol, ActionType, Succeeded = ActionType == 'LogonSuccess'),
+      (CloudAppEvents
+          | where ingestion_time() > ago(window)
+          | where isnotempty(IPAddress)
+          | project TimeGenerated, SourceTable = 'CloudAppEvents', RemoteIp = IPAddress, RemotePort = '',
+              DeviceName = '', DeviceId = '', Account = AccountDisplayName, Process = Application,
+              CommandLine = UserAgent, ActionType, Succeeded = true));
+  let Matched = union
+      (Events | extend IocValue = RemoteIp | lookup kind=inner IocAddr on IocValue),
+      (Events | where ipv4_is_in_any_range(RemoteIp, IocRanges)
+          | mv-apply Range = IocRanges to typeof(string) on (where ipv4_is_in_range(RemoteIp, Range) | take 1)
+          | extend IocValue = Range | lookup kind=inner IocCidr on IocValue);
+  Matched
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(),
+      SuccessCount = countif(Succeeded), ActionTypes = make_set(ActionType, 10), RemotePorts = make_set(RemotePort, 20),
+      Processes = make_set(Process, 10), CommandLines = make_set(CommandLine, 5), Accounts = make_set(Account, 10),
+      SourceTables = make_set(SourceTable, 10)
+      by RemoteIp, DeviceName, DeviceId, IocValue, IocType, IocConfidence, IocCategory, IocPorts, IocSources,
+      IocReference, IocContext
+  | where not(IocConfidence == 'medium' and SuccessCount == 0)
+  | extend AlertSeverity = case(IocConfidence == 'high' and SuccessCount > 0, 'High', 'Medium')
+  | extend Account = tostring(Accounts[0]), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, RemoteIp, DeviceName, DeviceId, Account, EventCount, SuccessCount,
+      ActionTypes, RemotePorts, Processes, CommandLines, Accounts, SourceTables, AlertSeverity, IocValue, IocType,
+      IocConfidence, IocCategory, IocPorts, IocSources, IocReference, IocContext
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: RemoteIp
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: Account
+customDetails:
+  IocConfidence: IocConfidence
+  IocCategory: IocCategory
+  IocSources: IocSources
+  IocReference: IocReference
+  SuccessCount: SuccessCount
+  SourceTables: SourceTables
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX IoC {{RemoteIp}} seen in Defender XDR on {{DeviceName}}'
+  alertDescriptionFormat: |
+    {{RemoteIp}} matched a {{IocConfidence}} confidence ARTEX indicator in Defender XDR events. Reporter: {{IocSources}}. See the custom details for the reference URL and event counts.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - IP
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled

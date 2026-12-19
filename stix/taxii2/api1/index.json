@@ -1,0 +1,7 @@
+{
+ "title": "ARTEX indicators",
+ "versions": [
+  "application/taxii+json;version=2.1"
+ ],
+ "max_content_length": 10485760
+}

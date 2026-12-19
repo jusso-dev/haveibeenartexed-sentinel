@@ -1,0 +1,14 @@
+{
+ "collections": [
+  {
+   "id": "4f14e94b-99de-56ae-9434-4c1d73858ffe",
+   "title": "ARTEX IoCs",
+   "can_read": true,
+   "can_write": false,
+   "description": "Every ARTEX indicator, its reporters and the ARTEX malware family object.",
+   "media_types": [
+    "application/stix+json;version=2.1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "name": "DeviceEvents",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "AccountDomain",
+   "type": "string"
+  },
+  {
+   "name": "AccountName",
+   "type": "string"
+  },
+  {
+   "name": "AccountSid",
+   "type": "string"
+  },
+  {
+   "name": "ActionType",
+   "type": "string"
+  },
+  {
+   "name": "AdditionalFields",
+   "type": "dynamic"
+  },
+  {
+   "name": "AppGuardContainerId",
+   "type": "string"
+  },
+  {
+   "name": "_BilledSize",
+   "type": "real"
+  },
+  {
+   "name": "CreatedProcessSessionId",
+   "type": "long"
+  },
+  {
+   "name": "DeviceId",
+   "type": "string"
+  },
+  {
+   "name": "DeviceName",
+   "type": "string"
+  },
+  {
+   "name": "FileName",
+   "type": "string"
+  },
+  {
+   "name": "FileOriginIP",
+   "type": "string"
+  },
+  {
+   "name": "FileOriginUrl",
+   "type": "string"
+  },
+  {
+   "name": "FileSize",
+   "type": "long"
+  },
+  {
+   "name": "FolderPath",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessAccountDomain",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessAccountName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessAccountObjectId",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessAccountSid",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessAccountUpn",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessCommandLine",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessCreationTime",
+   "type": "datetime"
+  },
+  {
+   "name": "InitiatingProcessFileName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessFileSize",
+   "type": "long"
+  },
+  {
+   "name": "InitiatingProcessFolderPath",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessId",
+   "type": "long"
+  },
+  {
+   "name": "InitiatingProcessLogonId",
+   "type": "long"
+  },
+  {
+   "name": "InitiatingProcessMD5",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessParentCreationTime",
+   "type": "datetime"
+  },
+  {
+   "name": "InitiatingProcessParentFileName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessParentId",
+   "type": "long"
+  },
+  {
+   "name": "InitiatingProcessRemoteSessionDeviceName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessRemoteSessionIP",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessSessionId",
+   "type": "long"
+  },
+  {
+   "name": "InitiatingProcessSHA1",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessSHA256",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessUniqueId",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoCompanyName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoFileDescription",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoInternalFileName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoOriginalFileName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoProductName",
+   "type": "string"
+  },
+  {
+   "name": "InitiatingProcessVersionInfoProductVersion",
+   "type": "string"
+  },
+  {
+   "name": "_IsBillable",
+   "type": "string"
+  },
+  {
+   "name": "IsInitiatingProcessRemoteSession",
+   "type": "bool"
+  },
+  {
+   "name": "IsProcessRemoteSession",
+   "type": "bool"
+  },
+  {
+   "name": "LocalIP",
+   "type": "string"
+  },
+  {
+   "name": "LocalPort",
+   "type": "int"
+  },
+  {
+   "name": "LogonId",
+   "type": "long"
+  },
+  {
+   "name": "MachineGroup",
+   "type": "string"
+  },
+  {
+   "name": "MD5",
+   "type": "string"
+  },
+  {
+   "name": "ProcessCommandLine",
+   "type": "string"
+  },
+  {
+   "name": "ProcessCreationTime",
+   "type": "datetime"
+  },
+  {
+   "name": "ProcessId",
+   "type": "long"
+  },
+  {
+   "name": "ProcessRemoteSessionDeviceName",
+   "type": "string"
+  },
+  {
+   "name": "ProcessRemoteSessionIP",
+   "type": "string"
+  },
+  {
+   "name": "ProcessTokenElevation",
+   "type": "string"
+  },
+  {
+   "name": "RegistryKey",
+   "type": "string"
+  },
+  {
+   "name": "RegistryValueData",
+   "type": "string"
+  },
+  {
+   "name": "RegistryValueName",
+   "type": "string"
+  },
+  {
+   "name": "RemoteDeviceName",
+   "type": "string"
+  },
+  {
+   "name": "RemoteIP",
+   "type": "string"
+  },
+  {
+   "name": "RemotePort",
+   "type": "int"
+  },
+  {
+   "name": "RemoteUrl",
+   "type": "string"
+  },
+  {
+   "name": "ReportId",
+   "type": "long"
+  },
+  {
+   "name": "SHA1",
+   "type": "string"
+  },
+  {
+   "name": "SHA256",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "Timestamp",
+   "type": "datetime"
+  }
+ ]
+}

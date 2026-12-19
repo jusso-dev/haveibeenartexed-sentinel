@@ -1,0 +1,57 @@
+// ARTEX IoC - Defender XDR advanced hunting: ARTEX file hashes, dropped files, folders and command-line markers.
+// Reads the daily IoC lists from https://github.com/jusso-dev/haveibeenartexed-sentinel.
+let lookback = 7d;
+let minConfidence = dynamic(['high', 'medium']);
+let Hash = externaldata(Indicator: string, IndicatorType: string, MatchType: string, Keyword: string, Confidence: string,
+    Category: string, Port: string, FirstSeen: string, LastSeen: string, Added: string, Sources: string,
+    Reference: string, Context: string)
+    [h@'https://raw.githubusercontent.com/jusso-dev/haveibeenartexed-sentinel/main/watchlists/ArtexIoC_FileHash.csv'] with (format = 'csv', ignoreFirstRecord = true)
+    | where Confidence in (minConfidence);
+let Hashes = toscalar(Hash | summarize make_set(Indicator));
+let Art = externaldata(Indicator: string, IndicatorType: string, MatchType: string, Keyword: string, Confidence: string,
+    Category: string, Port: string, FirstSeen: string, LastSeen: string, Added: string, Sources: string,
+    Reference: string, Context: string)
+    [h@'https://raw.githubusercontent.com/jusso-dev/haveibeenartexed-sentinel/main/watchlists/ArtexIoC_Artifact.csv'] with (format = 'csv', ignoreFirstRecord = true)
+    | where Confidence in (minConfidence)
+    | where IndicatorType in ('file_name', 'file_path', 'folder', 'marker')
+    | extend Indicator = tolower(Indicator);
+let Patterns = toscalar(Art | summarize make_list(bag_pack('v', Indicator, 'm', MatchType, 't', IndicatorType)));
+// Prefilter: one case-insensitive regex of every pattern, metacharacters escaped, globs as .* and file
+// names anchored after a path separator,
+// so no pattern is missed by whole-word matching. The exact match type is applied afterwards.
+let Prefilter = toscalar(Art
+    | extend Rx = replace_string(replace_regex(Indicator, @'([\\^$.|?+()\[\]{}])', @'\\\1'), '*', '.*')
+    | extend Rx = iff(IndicatorType == 'file_name', strcat(@'(^|[\\/])', Rx), Rx)
+    | summarize Alt = strcat_array(make_set(Rx), '|'), N = count()
+    | project iff(N == 0, @'[^\s\S]', strcat('(?i)(', Alt, ')')));
+let Events = union
+    (DeviceFileEvents | where Timestamp > ago(lookback)
+        | project Timestamp, DeviceId, DeviceName, ReportId, ActionType, FileName, FolderPath, CommandLine = InitiatingProcessCommandLine, SHA256, SHA1, MD5),
+    (DeviceProcessEvents | where Timestamp > ago(lookback)
+        | project Timestamp, DeviceId, DeviceName, ReportId, ActionType, FileName, FolderPath, CommandLine = ProcessCommandLine, SHA256, SHA1, MD5),
+    (DeviceImageLoadEvents | where Timestamp > ago(lookback)
+        | project Timestamp, DeviceId, DeviceName, ReportId, ActionType, FileName, FolderPath, CommandLine = '', SHA256, SHA1, MD5)
+    | where SHA256 in (Hashes) or SHA1 in (Hashes) or MD5 in (Hashes) or FolderPath matches regex Prefilter or CommandLine matches regex Prefilter;
+let HashHits = Events
+    | extend Indicator = case(SHA256 in (Hashes), SHA256, SHA1 in (Hashes), SHA1, MD5)
+    | lookup kind=inner (Hash | project Indicator, IndicatorType, Confidence, Sources, Reference, Context) on Indicator;
+let ArtHits = Events
+    | extend LowName = tolower(FileName), LowPath = tolower(FolderPath), LowCmd = tolower(CommandLine)
+    | mv-apply P = Patterns on (
+        extend v = tostring(P.v), m = tostring(P.m), t = tostring(P.t)
+        | extend Head = tostring(split(v, '*')[0]), Tail = tostring(split(v, '*')[1])
+        | where (t == 'file_name' and m == 'exact' and LowName == v)
+            or (t == 'file_name' and m == 'prefix' and LowName startswith v)
+            or (t == 'file_name' and m == 'suffix' and LowName endswith v)
+            or (t == 'file_name' and m == 'glob' and LowName startswith Head and LowName endswith Tail)
+            or (t == 'file_path' and (LowPath endswith v or LowPath endswith replace_string(v, '\\temp\\', '\\appdata\\local\\temp\\')))
+            or (t == 'folder' and LowPath contains v)
+            or (t == 'marker' and LowCmd contains v)
+        | top 1 by strlen(v) desc
+        | project Indicator = v, MatchType = m, IndicatorType = t)
+    | lookup kind=inner (Art | project Indicator, MatchType, IndicatorType, Confidence, Sources, Reference, Context)
+        on Indicator, MatchType, IndicatorType;
+union HashHits, ArtHits
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, FileName, FolderPath, CommandLine, SHA256,
+    Indicator, IndicatorType, Confidence, Sources, Reference, Context
+| sort by Timestamp desc

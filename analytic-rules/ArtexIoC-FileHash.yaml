@@ -1,0 +1,127 @@
+id: e747bcf6-6d48-5153-8404-f57cefb67f01
+name: ARTEX IoC - file hash on endpoints, in email or in alerts
+description: |
+  Matches SHA256, SHA1 and MD5 hashes from the ArtexIoC_FileHash watchlist against files created, run or
+  loaded on endpoints (Defender for Endpoint), email attachments (Defender for Office 365), file evidence on
+  existing alerts, and file hashes reported by firewalls and proxies in CommonSecurityLog. A hash of an ARTEX
+  payload or tool is strong evidence on its own, so a high confidence match is High severity.
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceFileEvents
+      - DeviceProcessEvents
+      - DeviceImageLoadEvents
+      - EmailAttachmentInfo
+      - AlertEvidence
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+  - Persistence
+  - DefenseEvasion
+relevantTechniques:
+  - T1204
+  - T1505
+  - T1105
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let Ioc = _GetWatchlist('ArtexIoC_FileHash')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')), IocReference = tostring(column_ifexists('Reference', '')),
+          IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium');
+  let Hashes = toscalar(Ioc | summarize make_set(IocValue));
+  let Events = union isfuzzy=true
+      (DeviceFileEvents
+          | where ingestion_time() > ago(window)
+          | where SHA256 in (Hashes) or SHA1 in (Hashes) or MD5 in (Hashes)
+          | project TimeGenerated, SourceTable = 'DeviceFileEvents', SHA256, SHA1, MD5, FileName, FolderPath,
+              DeviceName, DeviceId, Account = InitiatingProcessAccountName,
+              Detail = strcat(ActionType, ' by ', InitiatingProcessFileName)),
+      (DeviceProcessEvents
+          | where ingestion_time() > ago(window)
+          | where SHA256 in (Hashes) or SHA1 in (Hashes) or MD5 in (Hashes)
+          | project TimeGenerated, SourceTable = 'DeviceProcessEvents', SHA256, SHA1, MD5, FileName, FolderPath,
+              DeviceName, DeviceId, Account = AccountName, Detail = ProcessCommandLine),
+      (DeviceImageLoadEvents
+          | where ingestion_time() > ago(window)
+          | where SHA256 in (Hashes) or SHA1 in (Hashes) or MD5 in (Hashes)
+          | project TimeGenerated, SourceTable = 'DeviceImageLoadEvents', SHA256, SHA1, MD5, FileName, FolderPath,
+              DeviceName, DeviceId, Account = '', Detail = strcat('loaded by ', InitiatingProcessFileName)),
+      (EmailAttachmentInfo
+          | where ingestion_time() > ago(window)
+          | where SHA256 in (Hashes)
+          | project TimeGenerated, SourceTable = 'EmailAttachmentInfo', SHA256, SHA1 = '', MD5 = '', FileName,
+              FolderPath = '', DeviceName = '', DeviceId = '', Account = RecipientEmailAddress,
+              Detail = strcat('attachment from ', SenderFromAddress)),
+      (AlertEvidence
+          | where ingestion_time() > ago(window)
+          | where SHA256 in (Hashes) or SHA1 in (Hashes)
+          | project TimeGenerated, SourceTable = 'AlertEvidence', SHA256, SHA1, MD5 = '', FileName, FolderPath,
+              DeviceName, DeviceId, Account = AccountName, Detail = strcat('evidence on alert: ', Title)),
+      (CommonSecurityLog
+          | where ingestion_time() > ago(window)
+          | where isnotempty(FileHash) and tolower(FileHash) in (Hashes)
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', SHA256 = tolower(FileHash), SHA1 = '', MD5 = '',
+              FileName, FolderPath = FilePath, DeviceName = DestinationHostName, DeviceId = '',
+              Account = SourceUserName, Detail = strcat(DeviceVendor, ' ', DeviceProduct, ': ', DeviceAction));
+  Events
+  | extend IocValue = case(tolower(SHA256) in (Hashes), tolower(SHA256), tolower(SHA1) in (Hashes), tolower(SHA1), tolower(MD5))
+  | lookup kind=inner Ioc on IocValue
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(),
+      FileNames = make_set(FileName, 10), FolderPaths = make_set(FolderPath, 10), Accounts = make_set(Account, 10),
+      Details = make_set(Detail, 10), SourceTables = make_set(SourceTable, 10)
+      by DeviceName, DeviceId, IocValue, IocType, IocConfidence, IocSources, IocReference, IocContext
+  | extend HashAlgorithm = toupper(IocType)
+  | extend AlertSeverity = iff(IocConfidence == 'high', 'High', 'Medium'), FileName = tostring(FileNames[0]),
+      Account = tostring(Accounts[0]), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, DeviceName, DeviceId, FileName, Account, IocValue, IocType, HashAlgorithm,
+      EventCount, FileNames, FolderPaths, Accounts, Details, SourceTables, AlertSeverity, IocConfidence,
+      IocSources, IocReference, IocContext
+entityMappings:
+  - entityType: FileHash
+    fieldMappings:
+      - identifier: Algorithm
+        columnName: HashAlgorithm
+      - identifier: Value
+        columnName: IocValue
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: Account
+customDetails:
+  FileName: FileName
+  IocConfidence: IocConfidence
+  IocSources: IocSources
+  IocReference: IocReference
+  SourceTables: SourceTables
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX IoC file {{FileName}} ({{IocType}}) seen'
+  alertDescriptionFormat: |
+    {{DeviceName}} has a file whose hash {{IocValue}} is a {{IocConfidence}} confidence ARTEX indicator. See the custom details for the reporter and reference URL.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled

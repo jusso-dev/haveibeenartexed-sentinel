@@ -1,0 +1,146 @@
+{
+ "name": "AGWAccessLogs",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "OperationName",
+   "type": "string"
+  },
+  {
+   "name": "ListenerName",
+   "type": "string"
+  },
+  {
+   "name": "RuleName",
+   "type": "string"
+  },
+  {
+   "name": "BackendPoolName",
+   "type": "string"
+  },
+  {
+   "name": "BackendSettingName",
+   "type": "string"
+  },
+  {
+   "name": "InstanceId",
+   "type": "string"
+  },
+  {
+   "name": "ClientIp",
+   "type": "string"
+  },
+  {
+   "name": "HttpMethod",
+   "type": "string"
+  },
+  {
+   "name": "RequestUri",
+   "type": "string"
+  },
+  {
+   "name": "UserAgent",
+   "type": "string"
+  },
+  {
+   "name": "HttpStatus",
+   "type": "int"
+  },
+  {
+   "name": "HttpVersion",
+   "type": "string"
+  },
+  {
+   "name": "ReceivedBytes",
+   "type": "int"
+  },
+  {
+   "name": "SentBytes",
+   "type": "int"
+  },
+  {
+   "name": "ClientResponseTime",
+   "type": "real"
+  },
+  {
+   "name": "TimeTaken",
+   "type": "real"
+  },
+  {
+   "name": "WafEvaluationTime",
+   "type": "real"
+  },
+  {
+   "name": "WafMode",
+   "type": "string"
+  },
+  {
+   "name": "TransactionId",
+   "type": "string"
+  },
+  {
+   "name": "SslEnabled",
+   "type": "string"
+  },
+  {
+   "name": "SslCipher",
+   "type": "string"
+  },
+  {
+   "name": "SslProtocol",
+   "type": "string"
+  },
+  {
+   "name": "ServerRouted",
+   "type": "string"
+  },
+  {
+   "name": "ServerStatus",
+   "type": "int"
+  },
+  {
+   "name": "ErrorInfo",
+   "type": "string"
+  },
+  {
+   "name": "ServerResponseLatency",
+   "type": "real"
+  },
+  {
+   "name": "Host",
+   "type": "string"
+  },
+  {
+   "name": "OriginalRequestUriWithArgs",
+   "type": "string"
+  },
+  {
+   "name": "UpstreamSourcePort",
+   "type": "int"
+  },
+  {
+   "name": "OriginalHost",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  }
+ ]
+}

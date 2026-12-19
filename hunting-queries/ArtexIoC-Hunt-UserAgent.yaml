@@ -1,0 +1,72 @@
+id: 546cd762-c66d-50a8-be13-c327f1e831d2
+name: ARTEX IoC hunt - ARTEX user agents in the last 30 days, all confidence levels
+description: |
+  Retro-hunt for every pattern in the ArtexIoC_UserAgent watchlist, including low confidence and heuristic
+  entries (generic HTTP clients seen in ARTEX intrusions, the 'authorized' keyword, the pentest- prefix).
+  Low confidence matches need a second signal: the same address in ArtexIoC_IP, a recon burst, or a request
+  that reached a webshell.
+requiredDataConnectors:
+  - connectorId: AzureMonitor(IIS)
+    dataTypes:
+      - W3CIISLog
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+tactics:
+  - Reconnaissance
+relevantTechniques:
+  - T1595
+query: |
+  let lookback = 30d;
+  let Ioc = _GetWatchlist('ArtexIoC_UserAgent')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocMatch = tostring(column_ifexists('MatchType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''));
+  let Patterns = toscalar(Ioc | summarize make_list(bag_pack('v', IocValue, 'm', IocMatch)));
+  let ArtexIps = _GetWatchlist('ArtexIoC_IP') | project Ip = tostring(column_ifexists('Indicator', '')) | where Ip !contains '/';
+  let Events = materialize(union isfuzzy=true
+      (W3CIISLog | where TimeGenerated > ago(lookback) | where isnotempty(csUserAgent)
+          | project TimeGenerated, SourceTable = 'W3CIISLog', UserAgent = replace_string(csUserAgent, '+', ' '), Ip = cIP),
+      (AppServiceHTTPLogs | where TimeGenerated > ago(lookback) | where isnotempty(UserAgent)
+          | project TimeGenerated, SourceTable = 'AppServiceHTTPLogs', UserAgent, Ip = CIp),
+      (AGWAccessLogs | where TimeGenerated > ago(lookback) | where isnotempty(UserAgent)
+          | project TimeGenerated, SourceTable = 'AGWAccessLogs', UserAgent, Ip = ClientIp),
+      (CommonSecurityLog | where TimeGenerated > ago(lookback) | where isnotempty(RequestClientApplication)
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', UserAgent = RequestClientApplication, Ip = SourceIP),
+      (SigninLogs | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'SigninLogs', UserAgent, Ip = IPAddress),
+      (AADNonInteractiveUserSignInLogs | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AADNonInteractiveUserSignInLogs', UserAgent, Ip = IPAddress),
+      (CloudAppEvents | where TimeGenerated > ago(lookback) | where isnotempty(UserAgent)
+          | project TimeGenerated, SourceTable = 'CloudAppEvents', UserAgent, Ip = IPAddress),
+      (OfficeActivity | where TimeGenerated > ago(lookback) | where isnotempty(UserAgent)
+          | project TimeGenerated, SourceTable = 'OfficeActivity', UserAgent, Ip = ClientIP),
+      (AWSCloudTrail | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AWSCloudTrail', UserAgent, Ip = SourceIpAddress)
+      | where isnotempty(UserAgent)
+      | summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Events = count(), Ips = make_set(Ip, 50)
+          by UserAgent, SourceTable);
+  let Matches = Events
+      | distinct UserAgent
+      | extend Ua = tolower(trim(' ', UserAgent))
+      | mv-apply P = Patterns on (
+          extend v = tostring(P.v), m = tostring(P.m)
+          | extend Head = tostring(split(v, '*')[0]), Tail = tostring(split(v, '*')[1])
+          | where (m == 'exact' and Ua == v) or (m == 'prefix' and Ua startswith v) or (m == 'suffix' and Ua endswith v)
+              or (m == 'contains' and Ua contains v)
+              or (m == 'glob' and Ua startswith Head and Ua endswith Tail and strlen(Ua) >= strlen(Head) + strlen(Tail))
+          | top 1 by strlen(v) desc
+          | project IocValue = v, IocMatch = m)
+      | lookup kind=inner Ioc on IocValue, IocMatch;
+  Events
+  | lookup kind=inner Matches on UserAgent
+  | mv-expand Ip = Ips to typeof(string)
+  | extend IpIsArtex = Ip in (ArtexIps)
+  | summarize FirstSeen = min(FirstSeen), LastSeen = max(LastSeen), Events = max(Events), Ips = make_set(Ip, 50),
+      ArtexIpsSeen = make_set_if(Ip, IpIsArtex, 50), SeenIn = make_set(SourceTable)
+      by UserAgent, IocValue, IocMatch, IocConfidence, IocSources, IocReference, IocContext
+  | extend Rank = case(IocConfidence == 'high', 3, IocConfidence == 'medium', 2, 1) + iff(array_length(ArtexIpsSeen) > 0, 2, 0)
+  | sort by Rank desc, Events desc
+  | project-away Rank
+version: 1.0.0
+kind: Scheduled

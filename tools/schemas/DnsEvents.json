@@ -1,0 +1,106 @@
+{
+ "name": "DnsEvents",
+ "source": "Microsoft Sentinel table schema (Microsoft.Azure.Sentinel.KustoServices 7.1.0)",
+ "columns": [
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "Computer",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "EventId",
+   "type": "int"
+  },
+  {
+   "name": "SubType",
+   "type": "string"
+  },
+  {
+   "name": "ClientIP",
+   "type": "string"
+  },
+  {
+   "name": "Name",
+   "type": "string"
+  },
+  {
+   "name": "QueryType",
+   "type": "string"
+  },
+  {
+   "name": "ResultCode",
+   "type": "int"
+  },
+  {
+   "name": "Result",
+   "type": "string"
+  },
+  {
+   "name": "IPAddresses",
+   "type": "string"
+  },
+  {
+   "name": "MaliciousIP",
+   "type": "string"
+  },
+  {
+   "name": "IndicatorThreatType",
+   "type": "string"
+  },
+  {
+   "name": "Description",
+   "type": "string"
+  },
+  {
+   "name": "Confidence",
+   "type": "string"
+  },
+  {
+   "name": "Severity",
+   "type": "int"
+  },
+  {
+   "name": "ReportReferenceLink",
+   "type": "string"
+  },
+  {
+   "name": "RemoteIPLongitude",
+   "type": "real"
+  },
+  {
+   "name": "RemoteIPLatitude",
+   "type": "real"
+  },
+  {
+   "name": "RemoteIPCountry",
+   "type": "string"
+  },
+  {
+   "name": "Message",
+   "type": "string"
+  },
+  {
+   "name": "TaskCategory",
+   "type": "string"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+haveibeenartexed-sentinel
+Copyright (c) 2026 Justin Middler. Code under the MIT licence (LICENSE).
+
+The indicator data in watchlists/ and stix/ is derived from these feeds, each under its own licence:
+
+- ThreatDefence agentic-attack-detections, MIT, Copyright (c) 2026 ThreatDefence Pty Ltd and contributors
+  https://github.com/ThreatDefence/agentic-attack-detections
+- CipherCortex artex-iocs, MIT, Copyright (c) 2026 Cipher Cortex
+  https://github.com/CipherCortex/artex-iocs
+- AOF User-Agent Tracker, MIT, Copyright (c) 2026 SakshamInABox and contributors
+  https://github.com/SakshamInABox/aof-ua-tracker
+- Cisco Talos IOCs, CC0 1.0 Universal
+  https://github.com/Cisco-Talos/IOCs
+- FBI FLASH 20261113-001, a work of the United States government, not subject to copyright (17 U.S.C. 105),
+  as transcribed by ferlosec/haveibeenartexed (MIT, Copyright (c) 2026 Benjamin Ferlauto)
+  https://www.ic3.gov/csa/2026/261113.pdf
+
+The original reporter of each indicator is credited on the indicator itself and in ATTRIBUTION.md.
+
+tools/schemas/ holds table schemas from Azure/Azure-Sentinel (MIT, Copyright (c) Microsoft Corporation),
+used only to validate the queries.

@@ -1,0 +1,142 @@
+{
+ "name": "AzureActivity",
+ "source": "Microsoft Sentinel table schema (Microsoft.Azure.Sentinel.KustoServices 7.1.0)",
+ "columns": [
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "CallerIpAddress",
+   "type": "string"
+  },
+  {
+   "name": "CategoryValue",
+   "type": "string"
+  },
+  {
+   "name": "Category",
+   "type": "string"
+  },
+  {
+   "name": "CorrelationId",
+   "type": "string"
+  },
+  {
+   "name": "Authorization",
+   "type": "string"
+  },
+  {
+   "name": "Authorization_d",
+   "type": "dynamic"
+  },
+  {
+   "name": "Claims",
+   "type": "string"
+  },
+  {
+   "name": "Claims_d",
+   "type": "dynamic"
+  },
+  {
+   "name": "Level",
+   "type": "string"
+  },
+  {
+   "name": "OperationNameValue",
+   "type": "string"
+  },
+  {
+   "name": "OperationName",
+   "type": "string"
+  },
+  {
+   "name": "Properties",
+   "type": "string"
+  },
+  {
+   "name": "Properties_d",
+   "type": "dynamic"
+  },
+  {
+   "name": "Caller",
+   "type": "string"
+  },
+  {
+   "name": "EventDataId",
+   "type": "string"
+  },
+  {
+   "name": "EventSubmissionTimestamp",
+   "type": "datetime"
+  },
+  {
+   "name": "HTTPRequest",
+   "type": "string"
+  },
+  {
+   "name": "Resource",
+   "type": "string"
+  },
+  {
+   "name": "ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "OperationId",
+   "type": "string"
+  },
+  {
+   "name": "ResourceGroup",
+   "type": "string"
+  },
+  {
+   "name": "ResourceProvider",
+   "type": "string"
+  },
+  {
+   "name": "ResourceProviderValue",
+   "type": "string"
+  },
+  {
+   "name": "ActivityStatusValue",
+   "type": "string"
+  },
+  {
+   "name": "ActivityStatus",
+   "type": "string"
+  },
+  {
+   "name": "ActivitySubstatusValue",
+   "type": "string"
+  },
+  {
+   "name": "ActivitySubstatus",
+   "type": "string"
+  },
+  {
+   "name": "Hierarchy",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "SubscriptionId",
+   "type": "string"
+  }
+ ]
+}

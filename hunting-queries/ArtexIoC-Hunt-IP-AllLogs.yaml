@@ -1,0 +1,90 @@
+id: 819e45e4-0a1f-5a55-82bd-c40c3bb7eafc
+name: ARTEX IoC hunt - every ARTEX address seen in the last 30 days, all confidence levels
+description: |
+  Retro-hunt for any address in the ArtexIoC_IP watchlist, including low confidence entries (old console
+  sightings, single reports), across firewall, Azure Firewall, Defender XDR, Entra ID, Azure, Microsoft 365
+  and AWS logs. One row per address: where it was seen, how often, whether any traffic got through, and who
+  reported it. Run after each watchlist update to find activity that happened before an indicator was published.
+description-detailed: |
+  Start with rows where AllowedOrSuccess > 0 and IocConfidence is high.
+requiredDataConnectors:
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+  - connectorId: AzureFirewall
+    dataTypes:
+      - AZFWNetworkRule
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceNetworkEvents
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+tactics:
+  - CommandAndControl
+  - InitialAccess
+relevantTechniques:
+  - T1071
+  - T1190
+query: |
+  let lookback = 30d;
+  let Ioc = _GetWatchlist('ArtexIoC_IP')
+      | project IocValue = tostring(column_ifexists('Indicator', '')), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocCategory = tostring(column_ifexists('Category', '')),
+          IocAdded = tostring(column_ifexists('Added', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''));
+  let IocAddr = Ioc | where IocType in ('ipv4', 'ipv6');
+  let IocCidr = Ioc | where IocType == 'cidr';
+  let IocCidr6 = Ioc | where IocType == 'cidr6';
+  let IocRanges6 = toscalar(IocCidr6 | summarize make_list(IocValue));
+  let IocRanges = toscalar(IocCidr | summarize make_list(IocValue));
+  let Events = materialize(union isfuzzy=true
+      (CommonSecurityLog | where TimeGenerated > ago(lookback)
+          | extend Ok = not(DeviceAction matches regex @'(?i)(deny|denied|drop|block|reject|prevent|reset)')
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', Ip = pack_array(SourceIP, DestinationIP), Ok),
+      (AZFWNetworkRule | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AZFWNetworkRule', Ip = pack_array(SourceIp, DestinationIp), Ok = Action !~ 'Deny'),
+      (AZFWNatRule | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AZFWNatRule', Ip = pack_array(SourceIp), Ok = true),
+      (DeviceNetworkEvents | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'DeviceNetworkEvents', Ip = pack_array(RemoteIP),
+              Ok = ActionType in ('ConnectionSuccess', 'InboundConnectionAccepted', 'ConnectionAcknowledged')),
+      (DeviceLogonEvents | where TimeGenerated > ago(lookback) | where isnotempty(RemoteIP)
+          | project TimeGenerated, SourceTable = 'DeviceLogonEvents', Ip = pack_array(RemoteIP), Ok = ActionType == 'LogonSuccess'),
+      (SigninLogs | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'SigninLogs', Ip = pack_array(IPAddress), Ok = ResultType == '0'),
+      (AADNonInteractiveUserSignInLogs | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AADNonInteractiveUserSignInLogs', Ip = pack_array(IPAddress), Ok = ResultType == '0'),
+      (AzureActivity | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AzureActivity', Ip = pack_array(CallerIpAddress), Ok = true),
+      (OfficeActivity | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'OfficeActivity', Ip = pack_array(tostring(extract(@'^\[?([0-9a-fA-F:.]+?)\]?(?::\d+)?$', 1, ClientIP))), Ok = true),
+      (AWSCloudTrail | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AWSCloudTrail', Ip = pack_array(SourceIpAddress), Ok = isempty(ErrorCode)),
+      (W3CIISLog | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'W3CIISLog', Ip = pack_array(cIP), Ok = scStatus startswith '2')
+      | mv-expand Ip to typeof(string)
+      | where isnotempty(Ip)
+      | summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Events = count(), OkEvents = countif(Ok)
+          by Ip, SourceTable);
+  union
+      (Events | extend IocValue = Ip | lookup kind=inner IocAddr on IocValue),
+      (Events | where ipv4_is_in_any_range(Ip, IocRanges)
+          | mv-apply Range = IocRanges to typeof(string) on (where ipv4_is_in_range(Ip, Range) | take 1)
+          | extend IocValue = Range | lookup kind=inner IocCidr on IocValue),
+      (Events | where Ip contains ':' and array_length(IocRanges6) > 0
+          | mv-apply Range = IocRanges6 to typeof(string) on (where ipv6_is_in_range(Ip, Range) | take 1)
+          | extend IocValue = Range | lookup kind=inner IocCidr6 on IocValue)
+  | summarize FirstSeen = min(FirstSeen), LastSeen = max(LastSeen), Events = sum(Events), AllowedOrSuccess = sum(OkEvents),
+      SeenIn = make_set(SourceTable)
+      by Ip, IocValue, IocType, IocConfidence, IocCategory, IocAdded, IocSources, IocReference, IocContext
+  | extend Rank = case(IocConfidence == 'high', 3, IocConfidence == 'medium', 2, 1)
+  | sort by Rank desc, AllowedOrSuccess desc, Events desc
+  | project-away Rank
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: Ip
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,94 @@
+{
+ "name": "EmailAttachmentInfo",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "_BilledSize",
+   "type": "real"
+  },
+  {
+   "name": "DetectionMethods",
+   "type": "string"
+  },
+  {
+   "name": "FileExtension",
+   "type": "string"
+  },
+  {
+   "name": "FileName",
+   "type": "string"
+  },
+  {
+   "name": "FileSize",
+   "type": "long"
+  },
+  {
+   "name": "FileType",
+   "type": "string"
+  },
+  {
+   "name": "_IsBillable",
+   "type": "string"
+  },
+  {
+   "name": "NetworkMessageId",
+   "type": "string"
+  },
+  {
+   "name": "RecipientEmailAddress",
+   "type": "string"
+  },
+  {
+   "name": "RecipientObjectId",
+   "type": "string"
+  },
+  {
+   "name": "ReportId",
+   "type": "string"
+  },
+  {
+   "name": "SenderDisplayName",
+   "type": "string"
+  },
+  {
+   "name": "SenderFromAddress",
+   "type": "string"
+  },
+  {
+   "name": "SenderObjectId",
+   "type": "string"
+  },
+  {
+   "name": "SHA256",
+   "type": "string"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "ThreatNames",
+   "type": "string"
+  },
+  {
+   "name": "ThreatTypes",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "Timestamp",
+   "type": "datetime"
+  }
+ ]
+}

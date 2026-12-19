@@ -1,0 +1,120 @@
+id: 1dfa85ba-0d5d-583c-9451-bde63a863bec
+name: ARTEX IoC - ARTEX probe paths, webshells and markers in web requests
+description: |
+  Matches requested URLs in web server, WAF and proxy logs against the URI markers, webshell file names and
+  ARTEX string markers in the ArtexIoC_Artifact watchlist: probe paths such as /artex-probe- and
+  /artexNullAction9191.action, webshells such as artex_sh.aspx, and markers ARTEX agents write into
+  requests (ARTEX_WRITE_PROBE, NEMESIIS-EXEC). A successful response (2xx) to a webshell or marker request
+  raises the severity to High: the attacker reached the page.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureMonitor(IIS)
+    dataTypes:
+      - W3CIISLog
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Reconnaissance
+  - InitialAccess
+  - Persistence
+relevantTechniques:
+  - T1595
+  - T1190
+  - T1505.003
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let Ioc = _GetWatchlist('ArtexIoC_Artifact')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')), IocMatch = tostring(column_ifexists('MatchType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')), IocReference = tostring(column_ifexists('Reference', '')),
+          IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium')
+      | where IocType in ('uri_marker', 'marker') or (IocType == 'file_name' and IocValue matches regex @'\.(aspx|ashx|asmx|asp|php|jsp|jspx|action|cgi)$');
+  let Patterns = toscalar(Ioc | summarize make_list(bag_pack('v', IocValue, 'm', IocMatch, 't', IocType)));
+  let Events = materialize(union isfuzzy=true
+      (W3CIISLog
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'W3CIISLog', Request = strcat(csUriStem, iff(csUriQuery == '-', '', strcat('?', csUriQuery))),
+              ClientIp = cIP, Target = strcat(csHost, ' ', Computer), Method = csMethod, Status = scStatus,
+              UserAgent = replace_string(csUserAgent, '+', ' ')),
+      (AppServiceHTTPLogs
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AppServiceHTTPLogs', Request = strcat(CsUriStem, iff(isempty(CsUriQuery), '', strcat('?', CsUriQuery))),
+              ClientIp = CIp, Target = CsHost, Method = CsMethod, Status = tostring(ScStatus), UserAgent),
+      (AGWAccessLogs
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AGWAccessLogs', Request = coalesce(OriginalRequestUriWithArgs, RequestUri),
+              ClientIp, Target = Host, Method = HttpMethod, Status = tostring(HttpStatus), UserAgent),
+      (CommonSecurityLog
+          | where ingestion_time() > ago(window)
+          | where isnotempty(RequestURL)
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', Request = RequestURL, ClientIp = SourceIP,
+              Target = coalesce(DestinationHostName, DestinationIP), Method = RequestMethod, Status = DeviceAction,
+              UserAgent = RequestClientApplication)
+      // url_decode returns empty for malformed %-encoding, which attackers send on purpose: keep the raw value then.
+      | extend Path = tolower(coalesce(url_decode(Request), Request))
+      | where isnotempty(Path));
+  let Matches = Events
+      | distinct Path
+      | extend Leaf = tostring(split(tostring(split(Path, '?')[0]), '/')[-1])
+      | mv-apply P = Patterns on (
+          extend v = tostring(P.v), m = tostring(P.m), t = tostring(P.t)
+          | extend Head = tostring(split(v, '*')[0]), Tail = tostring(split(v, '*')[1])
+          | where (t == 'file_name' and m == 'exact' and Leaf == v)
+              or (t == 'file_name' and m == 'prefix' and Leaf startswith v)
+              or (t == 'file_name' and m == 'glob' and Leaf startswith Head and Leaf endswith Tail)
+              or (t != 'file_name' and Path contains v)
+          | top 1 by strlen(v) desc
+          | project IocValue = v, IocMatch = m, IocType = t)
+      | lookup kind=inner Ioc on IocValue, IocMatch, IocType;
+  Events
+  | lookup kind=inner Matches on Path
+  | extend Reached = Status startswith '2' or Status in~ ('allowed', 'accept', 'pass', 'permit')
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(),
+      ReachedCount = countif(Reached), Requests = make_set(Request, 20), Methods = make_set(Method, 5),
+      Statuses = make_set(Status, 10), UserAgents = make_set(UserAgent, 5), SourceTables = make_set(SourceTable, 5)
+      by ClientIp, Target, IocValue, IocType, IocMatch, IocConfidence, IocSources, IocReference, IocContext
+  | extend AlertSeverity = iff(ReachedCount > 0 and IocType != 'uri_marker', 'High', 'Medium'), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, ClientIp, Target, EventCount, ReachedCount, Requests, Methods,
+      Statuses, UserAgents, SourceTables, AlertSeverity, IocValue, IocType, IocMatch, IocConfidence, IocSources,
+      IocReference, IocContext
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIp
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Target
+customDetails:
+  IocMarker: IocValue
+  IocType: IocType
+  IocConfidence: IocConfidence
+  IocSources: IocSources
+  IocReference: IocReference
+  ReachedCount: ReachedCount
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX {{IocType}} in web requests from {{ClientIp}}'
+  alertDescriptionFormat: |
+    {{ClientIp}} requested the ARTEX marker '{{IocValue}}' on {{Target}}. See the custom details for the confidence, reporter, reference URL and whether the request succeeded.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - IP
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled

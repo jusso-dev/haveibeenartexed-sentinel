@@ -1,0 +1,94 @@
+{
+ "name": "AZFWIdpsSignature",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "Action",
+   "type": "string"
+  },
+  {
+   "name": "ActionReason",
+   "type": "string"
+  },
+  {
+   "name": "_BilledSize",
+   "type": "real"
+  },
+  {
+   "name": "DestinationIp",
+   "type": "string"
+  },
+  {
+   "name": "DestinationPort",
+   "type": "int"
+  },
+  {
+   "name": "Flag",
+   "type": "string"
+  },
+  {
+   "name": "_IsBillable",
+   "type": "string"
+  },
+  {
+   "name": "Protocol",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "SourceIp",
+   "type": "string"
+  },
+  {
+   "name": "SourcePort",
+   "type": "int"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "Category",
+   "type": "string"
+  },
+  {
+   "name": "Description",
+   "type": "string"
+  },
+  {
+   "name": "Severity",
+   "type": "int"
+  },
+  {
+   "name": "SignatureId",
+   "type": "string"
+  },
+  {
+   "name": "_TimeReceived",
+   "type": "datetime"
+  },
+  {
+   "name": "_ItemId",
+   "type": "string"
+  }
+ ]
+}

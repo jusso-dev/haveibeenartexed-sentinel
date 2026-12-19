@@ -1,0 +1,76 @@
+id: 5454d125-050f-5540-8125-d48bbf8ffe1d
+name: ARTEX IoC hunt - ARTEX domains and URLs in the last 30 days, all confidence levels
+description: |
+  Retro-hunt for domains and URLs in the ArtexIoC_Domain and ArtexIoC_Url watchlists, including low
+  confidence shared services ARTEX abuses for out-of-band proofs and exfiltration (dnslog.cn, webhook.site,
+  sslip.io and nip.io style hosts). A listed domain also matches its subdomains. Hits on shared services
+  need context: check which process or user made the request.
+requiredDataConnectors:
+  - connectorId: DNS
+    dataTypes:
+      - DnsEvents
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceNetworkEvents
+tactics:
+  - CommandAndControl
+  - Exfiltration
+relevantTechniques:
+  - T1071
+  - T1567
+query: |
+  let lookback = 30d;
+  let IocDomain = _GetWatchlist('ArtexIoC_Domain')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''));
+  let IocUrl = _GetWatchlist('ArtexIoC_Url')
+      | project IocValue = trim_end('/', tolower(tostring(column_ifexists('Indicator', '')))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''));
+  let Events = materialize(union isfuzzy=true
+      (DnsEvents | where TimeGenerated > ago(lookback) | where SubType == 'LookupQuery'
+          | project TimeGenerated, SourceTable = 'DnsEvents', Host = Name, Url = '', Who = strcat(Computer, ' ', ClientIP)),
+      (AZFWDnsQuery | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AZFWDnsQuery', Host = QueryName, Url = '', Who = SourceIp),
+      (AZFWApplicationRule | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'AZFWApplicationRule', Host = Fqdn, Url = TargetUrl, Who = SourceIp),
+      (CommonSecurityLog | where TimeGenerated > ago(lookback) | where isnotempty(RequestURL) or isnotempty(DestinationHostName)
+          | extend Url = trim('"', RequestURL)
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', Url,
+              Host = coalesce(DestinationHostName, tostring(parse_url(iff(Url contains '://', Url, strcat('http://', Url))).Host)), Who = SourceIP),
+      (DeviceNetworkEvents | where TimeGenerated > ago(lookback) | where isnotempty(RemoteUrl)
+          | project TimeGenerated, SourceTable = 'DeviceNetworkEvents', Url = RemoteUrl,
+              Host = tostring(parse_url(iff(RemoteUrl contains '://', RemoteUrl, strcat('http://', RemoteUrl))).Host),
+              Who = strcat(DeviceName, ' ', InitiatingProcessFileName)),
+      (DeviceFileEvents | where TimeGenerated > ago(lookback) | where isnotempty(FileOriginUrl)
+          | project TimeGenerated, SourceTable = 'DeviceFileEvents', Url = FileOriginUrl, Host = tostring(parse_url(FileOriginUrl).Host),
+              Who = strcat(DeviceName, ' ', FileName)),
+      (EmailUrlInfo | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'EmailUrlInfo', Url, Host = UrlDomain, Who = NetworkMessageId),
+      (UrlClickEvents | where TimeGenerated > ago(lookback)
+          | project TimeGenerated, SourceTable = 'UrlClickEvents', Url, Host = tostring(parse_url(Url).Host), Who = AccountUpn)
+      | extend Host = tolower(trim_end(@'\.', Host)), Url = trim_end('/', tolower(Url))
+      | where isnotempty(Host)
+      | summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Events = count(), Who = make_set(Who, 20)
+          by Host, Url, SourceTable);
+  union
+      (Events | extend Labels = split(Host, '.')
+          | mv-expand with_itemindex = Index Label = Labels to typeof(string)
+          | extend IocValue = strcat_array(array_slice(Labels, Index, -1), '.')
+          | where IocValue contains '.'
+          | lookup kind=inner IocDomain on IocValue),
+      (Events | where isnotempty(Url) | extend IocValue = Url | lookup kind=inner IocUrl on IocValue)
+  | summarize FirstSeen = min(FirstSeen), LastSeen = max(LastSeen), Events = sum(Events), Who = make_set(Who, 20),
+      Hosts = make_set(Host, 20), SeenIn = make_set(SourceTable)
+      by IocValue, IocType, IocConfidence, IocSources, IocReference, IocContext
+  | extend Rank = case(IocConfidence == 'high', 3, IocConfidence == 'medium', 2, 1)
+  | sort by Rank desc, Events desc
+  | project-away Rank
+entityMappings:
+  - entityType: DNS
+    fieldMappings:
+      - identifier: DomainName
+        columnName: IocValue
+version: 1.0.0
+kind: Scheduled

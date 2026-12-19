@@ -1,0 +1,102 @@
+{
+ "name": "AZFWDnsQuery",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "DnssecOkBit",
+   "type": "bool"
+  },
+  {
+   "name": "EDNS0BufferSize",
+   "type": "int"
+  },
+  {
+   "name": "ErrorMessage",
+   "type": "string"
+  },
+  {
+   "name": "ErrorNumber",
+   "type": "int"
+  },
+  {
+   "name": "Protocol",
+   "type": "string"
+  },
+  {
+   "name": "QueryClass",
+   "type": "string"
+  },
+  {
+   "name": "QueryId",
+   "type": "int"
+  },
+  {
+   "name": "QueryName",
+   "type": "string"
+  },
+  {
+   "name": "QueryType",
+   "type": "string"
+  },
+  {
+   "name": "RequestDurationSecs",
+   "type": "real"
+  },
+  {
+   "name": "RequestSize",
+   "type": "int"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "ResponseCode",
+   "type": "string"
+  },
+  {
+   "name": "ResponseFlags",
+   "type": "string"
+  },
+  {
+   "name": "ResponseSize",
+   "type": "int"
+  },
+  {
+   "name": "SourceIp",
+   "type": "string"
+  },
+  {
+   "name": "SourcePort",
+   "type": "int"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "_TimeReceived",
+   "type": "datetime"
+  },
+  {
+   "name": "_ItemId",
+   "type": "string"
+  }
+ ]
+}

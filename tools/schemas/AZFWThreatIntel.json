@@ -1,0 +1,78 @@
+{
+ "name": "AZFWThreatIntel",
+ "source": "Azure/Azure-Sentinel .script/tests/KqlvalidationsTests/CustomTables (MIT)",
+ "columns": [
+  {
+   "name": "Action",
+   "type": "string"
+  },
+  {
+   "name": "DestinationIp",
+   "type": "string"
+  },
+  {
+   "name": "DestinationPort",
+   "type": "int"
+  },
+  {
+   "name": "Fqdn",
+   "type": "string"
+  },
+  {
+   "name": "IsTlsInspected",
+   "type": "bool"
+  },
+  {
+   "name": "Protocol",
+   "type": "string"
+  },
+  {
+   "name": "_ResourceId",
+   "type": "string"
+  },
+  {
+   "name": "SourceIp",
+   "type": "string"
+  },
+  {
+   "name": "SourcePort",
+   "type": "int"
+  },
+  {
+   "name": "SourceSystem",
+   "type": "string"
+  },
+  {
+   "name": "_SubscriptionId",
+   "type": "string"
+  },
+  {
+   "name": "TargetUrl",
+   "type": "string"
+  },
+  {
+   "name": "TenantId",
+   "type": "string"
+  },
+  {
+   "name": "ThreatDescription",
+   "type": "string"
+  },
+  {
+   "name": "TimeGenerated",
+   "type": "datetime"
+  },
+  {
+   "name": "Type",
+   "type": "string"
+  },
+  {
+   "name": "_TimeReceived",
+   "type": "datetime"
+  },
+  {
+   "name": "_ItemId",
+   "type": "string"
+  }
+ ]
+}

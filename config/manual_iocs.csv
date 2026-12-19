@@ -1,0 +1,4 @@
+Indicator,IndicatorType,Confidence,Category,FirstSeen,Source,Reference,Context
+# Add confirmed ARTEX indicators the public feeds lack. One row per indicator.
+# IndicatorType: ipv4 | ipv6 | cidr | domain | url | sha256 | sha1 | md5 | user_agent | file_path | file_name | uri_marker | marker | scheduled_task | cve
+# Confidence: high | medium | low. Rows starting with # are ignored.

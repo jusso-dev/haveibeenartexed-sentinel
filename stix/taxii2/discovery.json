@@ -1,0 +1,8 @@
+{
+ "title": "haveibeenartexed-sentinel ARTEX indicators (static)",
+ "description": "Static TAXII 2.1 export of public ARTEX indicators. https://github.com/jusso-dev/haveibeenartexed-sentinel",
+ "default": "api1/",
+ "api_roots": [
+  "api1/"
+ ]
+}

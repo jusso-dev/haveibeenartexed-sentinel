@@ -1,0 +1,361 @@
+{
+  "generated": "2026-12-19",
+  "feeds": {
+    "threatdefence_indicators": {
+      "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
+      "source": "ThreatDefence agentic-attack-detections",
+      "licence": "MIT",
+      "rows": 384,
+      "sha256": "9af0d984ceda9685543acdfb6ca7e9bd14cf742d9b902e359f3df9ce34fafeec"
+    },
+    "threatdefence_consoles": {
+      "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv",
+      "source": "ThreatDefence agentic-attack-detections",
+      "licence": "MIT",
+      "rows": 3754,
+      "sha256": "758e0da971715d2e623c2ddf68d03ca0df2907390f89961b136c6ae276db6311"
+    },
+    "threatdefence_proxies": {
+      "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/artex-proxy-pool.csv",
+      "source": "ThreatDefence agentic-attack-detections",
+      "licence": "MIT",
+      "rows": 10,
+      "sha256": "028b083860f0384cb7930b88d469d077d7f6b601be2a80ee90c3a5a6068785f4"
+    },
+    "ciphercortex": {
+      "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
+      "source": "CipherCortex artex-iocs",
+      "licence": "MIT",
+      "rows": 8071,
+      "sha256": "c41508a4969e43f8109d80c4907adbeea0ec239d6ceccfb4f3a3d5bd34a1f44e"
+    },
+    "aof": {
+      "url": "https://aof.s4.nz/data/user-agents.json",
+      "source": "AOF User-Agent Tracker",
+      "licence": "MIT",
+      "rows": 111,
+      "sha256": "4ce96981a8c1d107425d52adc22eec9510fc6540c4561282be9a745549c6b8aa"
+    },
+    "talos": {
+      "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
+      "source": "Cisco Talos",
+      "licence": "CC0-1.0",
+      "rows": 2546,
+      "sha256": "93a34547e6a552cc2fdaf56fdc81b3790d2d4ae4ee6f5fd09dce4cb8a4575042"
+    },
+    "fbi": {
+      "url": "https://raw.githubusercontent.com/ferlosec/haveibeenartexed/main/src/haveibeenartexed/data/feed/fbi/indicators.csv",
+      "source": "FBI FLASH 20261113-001 (transcribed by ferlosec/haveibeenartexed)",
+      "licence": "US government work (public domain)",
+      "rows": 29,
+      "sha256": "4ef8238221ca2f99507edd6f203a91f97f9921d46ddc0192b36e8bd725ca77b6"
+    }
+  },
+  "manual_rows": 0,
+  "watchlists": {
+    "ArtexIoC_IP": {
+      "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
+      "rows": 5397,
+      "high": 241,
+      "medium": 4880,
+      "low": 276
+    },
+    "ArtexIoC_Domain": {
+      "description": "Domains used by ARTEX operators and payload hosting",
+      "rows": 43,
+      "high": 30,
+      "medium": 3,
+      "low": 10
+    },
+    "ArtexIoC_Url": {
+      "description": "Payload, beacon and webshell URLs",
+      "rows": 21,
+      "high": 8,
+      "medium": 0,
+      "low": 13
+    },
+    "ArtexIoC_FileHash": {
+      "description": "SHA256, SHA1 and MD5 hashes of ARTEX payloads and tooling",
+      "rows": 441,
+      "high": 412,
+      "medium": 8,
+      "low": 21
+    },
+    "ArtexIoC_UserAgent": {
+      "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
+      "rows": 124,
+      "high": 61,
+      "medium": 46,
+      "low": 17
+    },
+    "ArtexIoC_Artifact": {
+      "description": "File names, paths, URI and command-line markers, scheduled tasks",
+      "rows": 221,
+      "high": 129,
+      "medium": 13,
+      "low": 79
+    },
+    "ArtexIoC_CVE": {
+      "description": "CVEs exploited by ARTEX operators in reported intrusions",
+      "rows": 22,
+      "high": 18,
+      "medium": 4,
+      "low": 0
+    }
+  },
+  "skipped": {
+    "allowlisted URL host": 2,
+    "allowlisted domain": 10,
+    "artifact placeholder not matchable": 1,
+    "artifact too short": 1,
+    "file glob not matchable": 2,
+    "file path pattern not matchable": 9,
+    "generic file name": 8,
+    "invalid URL": 1,
+    "marker not matchable": 26,
+    "stock browser user agent": 1,
+    "user agent too short": 2,
+    "user agent wildcard not matchable": 4
+  },
+  "reports": {
+    "Abhi Security": [
+      "https://abhisecurity.com/writing/beyond-artex-exposed-ai-offensive-frameworks"
+    ],
+    "Accenture": [
+      "https://accenture.github.io/cyber-intelligence/artex-intrusion/"
+    ],
+    "Amazon Threat Intelligence": [
+      "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
+    ],
+    "AOF User-Agent Tracker": [
+      "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
+      "https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage",
+      "https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/",
+      "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/",
+      "https://corelight.com/blog/detecting-and-hunting-artex-with-corelight"
+    ],
+    "Arctic Wolf Labs": [
+      "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/",
+      "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md"
+    ],
+    "Atos": [
+      "https://atos.ai/sites/default/files/2026-12/atos-tirc-research-artex-intrusion.pdf"
+    ],
+    "BadByte, via e2e-assure": [
+      "https://e2e-assure.com/guide/artex-attacks"
+    ],
+    "Bitrise incident report": [
+      "https://bitrise.io/artex-incident-report"
+    ],
+    "Blackpoint Cyber": [
+      "https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/",
+      "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity"
+    ],
+    "BleepingComputer": [
+      "https://www.bleepingcomputer.com/news/security/workos-says-attacker-used-artex-ai-to-breach-internal-sales-app/"
+    ],
+    "Brandefense": [
+      "https://brandefense.io/odin-research/reports/operation-ledgerswarm-one-operator-s-ai-agent-campaign-against-payments/"
+    ],
+    "Censys": [
+      "https://censys.com/blog/artex-agentic-asbestos/"
+    ],
+    "Chainstack": [
+      "https://chainstack.com/security-incident-nov-2026/"
+    ],
+    "Check Point Research": [
+      "https://research.checkpoint.com/2026/hacking-on-autopilot-inside-artex-cybercrime-campaigns/"
+    ],
+    "Cisco Talos": [
+      "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt",
+      "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
+      "https://3375217.fs1.hubspotusercontent-na1.net/hubfs/3375217/ReveringLabs_IOCs_artex.csv",
+      "https://www.group-ib.com/blog/cybersuperman-ai-agent/"
+    ],
+    "Cisco Talos and ReversingLabs": [
+      "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt"
+    ],
+    "CrowdStrike": [
+      "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/",
+      "https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance/",
+      "https://www.crowdstrike.com/en-us/blog/new-details-vapor-panda-global-artex-campaign/"
+    ],
+    "cyber-threat.net": [
+      "https://cyber-threat.net/hunt-crafty-falcon-rs1-staging-artex/"
+    ],
+    "Cynet": [
+      "https://www.cynet.com/blog/beyond-recon-what-cynet-telemetry-reveals-about-nemesiis-cve-2026-142748-ransomware-staging-artex-fleet-and-active-post-exploitation/",
+      "https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/",
+      "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity",
+      "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
+      "https://socradar.io/blog/global-nemesiis-pandemic/"
+    ],
+    "Cypho": [
+      "https://cypho.io/blogs/artex-ai-pentest-agents-in-the-wild"
+    ],
+    "Darktrace": [
+      "https://www.darktrace.com/blog/agentic-attacks-in-the-wild-inside-three-artex-investigations"
+    ],
+    "Datadog Security Labs": [
+      "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/"
+    ],
+    "Digital Daily (ddaily.co.kr)": [
+      "https://www.ddaily.co.kr/page/view/2026120716545980669"
+    ],
+    "DIVD": [
+      "https://www.divd.nl/hacked/",
+      "https://www.linkedin.com/posts/divd-nl_let-us-introduce-you-to-artex-now-that-our-activity-7521918922900754436-FSF-"
+    ],
+    "DIVD and Merlon": [
+      "https://csirt.divd.nl/downloads/DIVD-2026-00014/DIVD-2026-00014-forensics-report.pdf"
+    ],
+    "Dosu incident report": [
+      "https://dosu.dev/security/incident-2026-11-02"
+    ],
+    "Dragos": [
+      "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens"
+    ],
+    "eSentire": [
+      "https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage",
+      "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity"
+    ],
+    "Exaforce": [
+      "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"
+    ],
+    "ExtraHop": [
+      "https://www.extrahop.com/blog/artext-inside-an-agentic-attack-framework"
+    ],
+    "Eye Security": [
+      "https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/"
+    ],
+    "FBI FLASH 20261113-001": [
+      "https://www.ic3.gov/PSA/2026/PSA261205",
+      "https://www.ic3.gov/CSA/2026/261113.csv",
+      "https://www.ic3.gov/CSA/2026/261113.pdf",
+      "https://www.ic3.gov/csa/2026/261113.pdf"
+    ],
+    "FBI PSA I-120526-PSA": [
+      "https://www.ic3.gov/PSA/2026/PSA261205"
+    ],
+    "Field Effect": [
+      "https://fieldeffect.com/blog/nemesiis-how-the-campaign-evolved",
+      "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity"
+    ],
+    "First-hand edge (CDN and WAF) logs reported in issue 120": [
+      "https://github.com/ThreatDefence/agentic-attack-detections/issues/120"
+    ],
+    "Fortinet": [
+      "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers"
+    ],
+    "GitHub researcher reports": [
+      "https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv",
+      "https://fieldeffect.com/blog/nemesiis-how-the-campaign-evolved"
+    ],
+    "Google Threat Intelligence Group": [
+      "https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks"
+    ],
+    "Group-IB": [
+      "https://www.group-ib.com/blog/cybersuperman-ai-agent/"
+    ],
+    "Hunt.io": [
+      "https://hunt.io/blog/artex-south-korea-bank-infrastructure"
+    ],
+    "Huntback": [
+      "https://huntback.io/blog/ai-pentest-console-south-korean-university-global-admin",
+      "https://www.group-ib.com/blog/cybersuperman-ai-agent/",
+      "https://infrawatch.com/blog/artex-us-government-servers-nemesiis"
+    ],
+    "Huntress": [
+      "https://www.huntress.com/blog/vendor-credential-enables-unauthorized-access",
+      "https://www.huntress.com/blog/detecting-artex-intrusions"
+    ],
+    "InfraWatch": [
+      "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
+      "https://x.com/Darkfibr3/status/2131868844017037565"
+    ],
+    "JFrog": [
+      "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
+    ],
+    "MalwareMustDie MMD-072-2026": [
+      "https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html"
+    ],
+    "Microsoft Threat Intelligence": [
+      "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
+      "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/",
+      "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
+      "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/",
+      "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"
+    ],
+    "Norforge": [
+      "https://norforge.com/blog/camouflaged-artex"
+    ],
+    "NVISO Labs": [
+      "https://blog.nviso.eu/2026/11/23/artex-fog0003-zqagent-backdoor/"
+    ],
+    "NYDFS alert": [
+      "https://www.dfs.ny.gov/industry_guidance/industry_letters/20261121-cybersecurity-alert-Artex-AI"
+    ],
+    "Palo Alto Unit 42": [
+      "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt",
+      "https://raw.githubusercontent.com/PaloAltoNetworks/Unit42-timely-threat-intel/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt",
+      "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt"
+    ],
+    "Previdian": [
+      "https://blog.previdian.com/artex-traffic-previdian-threat-intelligence-report-november-2026/",
+      "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/"
+    ],
+    "Researcher posts on X": [
+      "https://x.com/Darkfibr3/status/2131868844017037565",
+      "https://x.com/akaclandestine/status/2129304301818593506",
+      "https://x.com/rayyanekaputra/status/2132694782606778818"
+    ],
+    "ReversingLabs": [
+      "https://3375217.fs1.hubspotusercontent-na1.net/hubfs/3375217/ReveringLabs_IOCs_artex.csv",
+      "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks"
+    ],
+    "RST Cloud": [
+      "https://www.rstcloud.com/hunting-ai-harnesses-cairn-artex-pentagi/"
+    ],
+    "SafeDep": [
+      "https://safedep.io/blog/artex-in-the-wild"
+    ],
+    "SentinelOne": [
+      "https://www.sentinelone.com/blog/artex-unmasked-the-rise-of-ai-powered-artex-in-cybercrime-espionage/"
+    ],
+    "SOCRadar": [
+      "https://socradar.io/blog/global-nemesiis-pandemic/"
+    ],
+    "Sophos": [
+      "https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign"
+    ],
+    "Strand Intelligence": [
+      "https://strandintelligence.com/blog/anatomy-of-artex-infrastructure-indicators-and-implications"
+    ],
+    "Sysdig": [
+      "https://www.sysdig.com/blog/ai-agent-exploits-zammad-zero-days-in-divd-breach-what-we-know-and-how-to-detect-it"
+    ],
+    "Terrace Networks": [
+      "https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/"
+    ],
+    "Threat Landscape": [
+      "https://threatlandscape.io/blog/antifox-artex-agentic-platform-iis-webshell-aws-secrets"
+    ],
+    "ThreatDefence": [
+      "https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/consoles.csv",
+      "https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting",
+      "https://github.com/BaaRai/ARTEX",
+      "https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/artex-proxy-pool.csv",
+      "https://github.com/AntiFox-AI/antifox"
+    ],
+    "ThreatDefence and Fortinet": [
+      "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers"
+    ],
+    "Wiz Research": [
+      "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks",
+      "https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors"
+    ],
+    "Zafran": [
+      "https://www.zafran.io/resources/ai-agents-breached-federal-agencies"
+    ]
+  }
+}

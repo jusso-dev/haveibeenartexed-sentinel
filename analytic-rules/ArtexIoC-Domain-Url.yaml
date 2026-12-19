@@ -1,0 +1,157 @@
+id: 320afc84-fffa-5034-a82a-4833cb720fd4
+name: ARTEX IoC - domain or URL in DNS, proxy, firewall and endpoint logs
+description: |
+  Matches domains and URLs from the ArtexIoC_Domain and ArtexIoC_Url watchlists in DNS queries (Windows DNS,
+  Azure Firewall DNS proxy), web proxy and firewall URL logs (CommonSecurityLog, Azure Firewall application
+  rules), endpoint connections (DeviceNetworkEvents), downloads (DeviceFileEvents), email links and link clicks.
+  A listed domain also matches its subdomains. Shared services that ARTEX abuses, such as dnslog.cn and
+  webhook.site, are low confidence in the watchlist and only appear in the hunting queries.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: DNS
+    dataTypes:
+      - DnsEvents
+  - connectorId: AzureFirewall
+    dataTypes:
+      - AZFWDnsQuery
+      - AZFWApplicationRule
+  - connectorId: CEF
+    dataTypes:
+      - CommonSecurityLog
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceNetworkEvents
+      - DeviceFileEvents
+      - EmailUrlInfo
+      - UrlClickEvents
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+  - Exfiltration
+  - ResourceDevelopment
+relevantTechniques:
+  - T1071
+  - T1567
+  - T1105
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let IocDomain = _GetWatchlist('ArtexIoC_Domain')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocCategory = tostring(column_ifexists('Category', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium');
+  let IocUrl = _GetWatchlist('ArtexIoC_Url')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')),
+          IocConfidence = tostring(column_ifexists('Confidence', '')), IocCategory = tostring(column_ifexists('Category', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium');
+  let Events = materialize(union isfuzzy=true
+      (DnsEvents
+          | where ingestion_time() > ago(window)
+          | where SubType == 'LookupQuery' and isnotempty(Name)
+          | project TimeGenerated, SourceTable = 'DnsEvents', Host = Name, Url = '', ClientIp = ClientIP,
+              Device = Computer, Account = '', Action = Result),
+      (AZFWDnsQuery
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AZFWDnsQuery', Host = QueryName, Url = '', ClientIp = SourceIp,
+              Device = _ResourceId, Account = '', Action = ResponseCode),
+      (AZFWApplicationRule
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AZFWApplicationRule', Host = Fqdn, Url = TargetUrl,
+              ClientIp = SourceIp, Device = _ResourceId, Account = '', Action),
+      (CommonSecurityLog
+          | where ingestion_time() > ago(window)
+          | where isnotempty(RequestURL) or isnotempty(DestinationHostName)
+          | extend Url = trim('"', RequestURL)
+          | extend Host = coalesce(DestinationHostName, tostring(parse_url(iff(Url contains '://', Url, strcat('http://', Url))).Host))
+          | project TimeGenerated, SourceTable = 'CommonSecurityLog', Host, Url, ClientIp = SourceIP,
+              Device = strcat(DeviceVendor, ' ', DeviceProduct), Account = SourceUserName, Action = DeviceAction),
+      (DeviceNetworkEvents
+          | where ingestion_time() > ago(window)
+          | where isnotempty(RemoteUrl)
+          | extend Url = RemoteUrl
+          | extend Host = tostring(parse_url(iff(Url contains '://', Url, strcat('http://', Url))).Host)
+          | project TimeGenerated, SourceTable = 'DeviceNetworkEvents', Host, Url, ClientIp = LocalIP,
+              Device = DeviceName, Account = InitiatingProcessAccountName, Action = ActionType),
+      (DeviceFileEvents
+          | where ingestion_time() > ago(window)
+          | where isnotempty(FileOriginUrl)
+          | extend Url = FileOriginUrl, Host = tostring(parse_url(FileOriginUrl).Host)
+          | project TimeGenerated, SourceTable = 'DeviceFileEvents', Host, Url, ClientIp = '',
+              Device = DeviceName, Account = InitiatingProcessAccountName, Action = strcat(ActionType, ': ', FileName)),
+      (EmailUrlInfo
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'EmailUrlInfo', Host = UrlDomain, Url, ClientIp = '',
+              Device = '', Account = NetworkMessageId, Action = 'url in email'),
+      (UrlClickEvents
+          | where ingestion_time() > ago(window)
+          | extend Host = tostring(parse_url(Url).Host)
+          | project TimeGenerated, SourceTable = 'UrlClickEvents', Host, Url, ClientIp = IPAddress,
+              Device = '', Account = AccountUpn, Action = ActionType)
+      | extend Host = tolower(trim_end(@'\.', Host)), Url = tolower(Url)
+      | where isnotempty(Host));
+  // A listed domain matches itself and its subdomains: try the host and each parent domain.
+  let DomainHits = Events
+      | extend Labels = split(Host, '.')
+      | mv-expand with_itemindex = Index Label = Labels to typeof(string)
+      | extend IocValue = strcat_array(array_slice(Labels, Index, -1), '.')
+      | where IocValue contains '.'
+      | lookup kind=inner IocDomain on IocValue
+      | extend MatchedIndicator = IocValue;
+  let UrlHits = Events
+      | where isnotempty(Url)
+      | extend IocValue = trim_end('/', Url)
+      | lookup kind=inner (IocUrl | extend IocValue = trim_end('/', IocValue)) on IocValue
+      | extend MatchedIndicator = IocValue;
+  union DomainHits, UrlHits
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(),
+      Hosts = make_set(Host, 10), Urls = make_set(Url, 10), ClientIps = make_set(ClientIp, 10),
+      Accounts = make_set(Account, 10), Actions = make_set(Action, 10), SourceTables = make_set(SourceTable, 10)
+      by Device, MatchedIndicator, IocType, IocConfidence, IocCategory, IocSources, IocReference, IocContext
+  | extend AlertSeverity = iff(IocConfidence == 'high', 'High', 'Medium'), ClientIp = tostring(ClientIps[0]),
+      Account = tostring(Accounts[0]), Host = tostring(Hosts[0]), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, Device, Host, ClientIp, Account, MatchedIndicator, EventCount, Hosts,
+      Urls, ClientIps, Accounts, Actions, SourceTables, AlertSeverity, IocType, IocConfidence, IocCategory,
+      IocSources, IocReference, IocContext
+entityMappings:
+  - entityType: DNS
+    fieldMappings:
+      - identifier: DomainName
+        columnName: Host
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIp
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Device
+customDetails:
+  MatchedIndicator: MatchedIndicator
+  IocConfidence: IocConfidence
+  IocSources: IocSources
+  IocReference: IocReference
+  SourceTables: SourceTables
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX IoC {{IocType}} {{MatchedIndicator}} contacted'
+  alertDescriptionFormat: |
+    {{Device}} reached {{MatchedIndicator}}, a {{IocConfidence}} confidence ARTEX indicator. See the custom details for the reporter and reference URL.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled

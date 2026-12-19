@@ -1,0 +1,37 @@
+name: sync to Sentinel
+
+# Optional: pushes the watchlists into your own Sentinel workspace after each update on main.
+# Needs a federated credential (OIDC) for an app with Microsoft Sentinel Contributor on the workspace,
+# and these repository variables: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# SENTINEL_RESOURCE_GROUP, SENTINEL_WORKSPACE_NAME (and SENTINEL_WORKSPACE_ID to also upload STIX).
+# Without AZURE_CLIENT_ID the job is skipped, so forks are unaffected.
+
+on:
+  push:
+    branches: [main]
+    paths: ["watchlists/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sync:
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sync watchlists
+        env:
+          SENTINEL_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          SENTINEL_RESOURCE_GROUP: ${{ vars.SENTINEL_RESOURCE_GROUP }}
+          SENTINEL_WORKSPACE_NAME: ${{ vars.SENTINEL_WORKSPACE_NAME }}
+          SENTINEL_WORKSPACE_ID: ${{ vars.SENTINEL_WORKSPACE_ID }}
+        run: |
+          python3 scripts/sync_sentinel.py ${SENTINEL_WORKSPACE_ID:+--stix}

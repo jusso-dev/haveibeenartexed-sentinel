@@ -1,0 +1,135 @@
+id: 84a1d575-e841-53c8-af76-0d8c10c627e4
+name: ARTEX IoC - ARTEX files, folders, scheduled tasks and command-line markers on endpoints
+description: |
+  Matches Defender for Endpoint file, process and scheduled task events against the ArtexIoC_Artifact
+  watchlist: file names and paths dropped by ARTEX agents (artex_sh.aspx, %TEMP%\mrsx.log,
+  C:\ProgramData\artx5v\), scheduled tasks (SysSh2, X9137Chisel) and markers ARTEX writes into command
+  lines (ARTEX_WRITE_PROBE, artex-exec-wrap, NEMESIIS-EXEC). Names that contain an ARTEX family keyword,
+  or that were seen running, are High severity.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceFileEvents
+      - DeviceProcessEvents
+      - DeviceEvents
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+  - Persistence
+  - DefenseEvasion
+relevantTechniques:
+  - T1059
+  - T1053.005
+  - T1505.003
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let Ioc = _GetWatchlist('ArtexIoC_Artifact')
+      | project IocValue = tolower(tostring(column_ifexists('Indicator', ''))), IocType = tostring(column_ifexists('IndicatorType', '')), IocMatch = tostring(column_ifexists('MatchType', '')),
+          IocKeyword = tostring(column_ifexists('Keyword', '')), IocConfidence = tostring(column_ifexists('Confidence', '')), IocSources = tostring(column_ifexists('Sources', '')),
+          IocReference = tostring(column_ifexists('Reference', '')), IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium')
+      | where IocType in ('file_name', 'file_path', 'folder', 'marker', 'scheduled_task');
+  let Patterns = toscalar(Ioc | summarize make_list(bag_pack('v', IocValue, 'm', IocMatch, 't', IocType)));
+  // Prefilter: one case-insensitive regex of every pattern, metacharacters escaped, globs as .* and file
+  // names anchored after a path separator, so no pattern is missed by whole-word matching. The exact match
+  // type is applied afterwards.
+  let Prefilter = toscalar(Ioc
+      | extend Rx = replace_string(replace_regex(IocValue, @'([\\^$.|?+()\[\]{}])', @'\\\1'), '*', '.*')
+      | extend Rx = iff(IocType == 'file_name', strcat(@'(^|[\\/])', Rx), Rx)
+      | summarize Alt = strcat_array(make_set(Rx), '|'), N = count()
+      | project iff(N == 0, @'[^\s\S]', strcat('(?i)(', Alt, ')')));
+  let Events = materialize(union isfuzzy=true
+      (DeviceFileEvents
+          | where ingestion_time() > ago(window)
+          | where ActionType in ('FileCreated', 'FileRenamed', 'FileModified')
+          | where FolderPath matches regex Prefilter
+          | project TimeGenerated, SourceTable = 'DeviceFileEvents', DeviceName, DeviceId,
+              Account = InitiatingProcessAccountName, FileName, FolderPath, CommandLine = InitiatingProcessCommandLine,
+              TaskName = '', Ran = false, SHA256),
+      (DeviceProcessEvents
+          | where ingestion_time() > ago(window)
+          | where FolderPath matches regex Prefilter or ProcessCommandLine matches regex Prefilter
+          | project TimeGenerated, SourceTable = 'DeviceProcessEvents', DeviceName, DeviceId, Account = AccountName,
+              FileName, FolderPath, CommandLine = ProcessCommandLine, TaskName = '', Ran = true, SHA256),
+      (DeviceEvents
+          | where ingestion_time() > ago(window)
+          | where ActionType in ('ScheduledTaskCreated', 'ScheduledTaskUpdated')
+          | extend TaskName = tostring(parse_json(AdditionalFields).TaskName)
+          | where TaskName matches regex Prefilter
+          | project TimeGenerated, SourceTable = 'DeviceEvents', DeviceName, DeviceId,
+              Account = InitiatingProcessAccountName, FileName, FolderPath,
+              CommandLine = tostring(parse_json(AdditionalFields).TaskContent), TaskName, Ran = false, SHA256)
+      | extend LowName = tolower(FileName), LowPath = tolower(FolderPath), LowCmd = tolower(CommandLine),
+          LowTask = tolower(tostring(split(TaskName, '\\')[-1])));
+  let Matches = Events
+      | distinct LowName, LowPath, LowCmd, LowTask
+      | mv-apply P = Patterns on (
+          extend v = tostring(P.v), m = tostring(P.m), t = tostring(P.t)
+          | extend Head = tostring(split(v, '*')[0]), Tail = tostring(split(v, '*')[1])
+          | where (t == 'file_name' and m == 'exact' and LowName == v)
+              or (t == 'file_name' and m == 'prefix' and LowName startswith v)
+              or (t == 'file_name' and m == 'suffix' and LowName endswith v)
+              or (t == 'file_name' and m == 'glob' and LowName startswith Head and LowName endswith Tail)
+              or (t == 'file_path' and (LowPath endswith v or LowPath endswith replace_string(v, '\\temp\\', '\\appdata\\local\\temp\\')))
+              or (t == 'folder' and LowPath contains v)
+              or (t == 'marker' and LowCmd contains v)
+              or (t == 'scheduled_task' and LowTask == v)
+          | top 1 by strlen(v) desc
+          | project IocValue = v, IocMatch = m, IocType = t)
+      | lookup kind=inner Ioc on IocValue, IocMatch, IocType;
+  Events
+  | lookup kind=inner Matches on LowName, LowPath, LowCmd, LowTask
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(), RanCount = countif(Ran),
+      FileNames = make_set(FileName, 10), FolderPaths = make_set(FolderPath, 10), CommandLines = make_set(CommandLine, 5),
+      TaskNames = make_set(TaskName, 5), Hashes = make_set(SHA256, 10), Accounts = make_set(Account, 10),
+      SourceTables = make_set(SourceTable, 5)
+      by DeviceName, DeviceId, IocValue, IocType, IocMatch, IocKeyword, IocConfidence, IocSources, IocReference, IocContext
+  | extend AlertSeverity = iff(IocConfidence == 'high' and (isnotempty(IocKeyword) or RanCount > 0), 'High', 'Medium'),
+      Account = tostring(Accounts[0]), FileName = tostring(FileNames[0]), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, DeviceName, DeviceId, Account, FileName, EventCount, RanCount,
+      FileNames, FolderPaths, CommandLines, TaskNames, Hashes, Accounts, SourceTables, AlertSeverity, IocValue,
+      IocType, IocMatch, IocKeyword, IocConfidence, IocSources, IocReference, IocContext
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: Account
+  - entityType: File
+    fieldMappings:
+      - identifier: Name
+        columnName: FileName
+customDetails:
+  IocArtifact: IocValue
+  IocType: IocType
+  IocConfidence: IocConfidence
+  IocSources: IocSources
+  IocReference: IocReference
+  RanCount: RanCount
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX {{IocType}} artifact on {{DeviceName}}'
+  alertDescriptionFormat: |
+    {{DeviceName}} has the ARTEX artifact '{{IocValue}}' ({{IocType}}). See the custom details for the confidence, reporter, reference URL and whether it ran.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Host
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,125 @@
+id: c75bc16d-0988-5aeb-abdf-8339b8fb0c80
+name: ARTEX IoC - IP address in Entra ID sign-ins, Azure, Microsoft 365 and AWS activity
+description: |
+  Matches caller addresses in identity and cloud control plane logs against the ArtexIoC_IP watchlist:
+  Entra ID interactive and non-interactive sign-ins, Azure Activity, Office 365 activity and AWS CloudTrail.
+  ARTEX operators reuse stolen tokens and keys from their own infrastructure, so a successful sign-in or API
+  call from a listed address is High severity. Failed attempts from a medium confidence address are left to
+  the hunting queries.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+      - AADNonInteractiveUserSignInLogs
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+  - connectorId: Office365
+    dataTypes:
+      - OfficeActivity
+  - connectorId: AWS
+    dataTypes:
+      - AWSCloudTrail
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - CredentialAccess
+  - Persistence
+relevantTechniques:
+  - T1078
+  - T1110
+  - T1098
+query: |
+  let window = 70m; // 1h schedule plus overlap for late runs; incident grouping absorbs duplicates
+  let Ioc = _GetWatchlist('ArtexIoC_IP')
+      | project IocValue = tostring(column_ifexists('Indicator', '')), IocType = tostring(column_ifexists('IndicatorType', '')), IocConfidence = tostring(column_ifexists('Confidence', '')),
+          IocCategory = tostring(column_ifexists('Category', '')), IocSources = tostring(column_ifexists('Sources', '')), IocReference = tostring(column_ifexists('Reference', '')),
+          IocContext = tostring(column_ifexists('Context', ''))
+      | where IocConfidence in ('high', 'medium');
+  let IocAddr = Ioc | where IocType in ('ipv4', 'ipv6');
+  let IocCidr = Ioc | where IocType == 'cidr'; // IPv4 ranges. IPv6 ranges (cidr6) are matched by the 30-day hunt.
+  let IocRanges = toscalar(IocCidr | summarize make_list(IocValue));
+  let Events = materialize(union isfuzzy=true
+      (SigninLogs
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'SigninLogs', CallerIp = IPAddress, Account = UserPrincipalName,
+              Activity = AppDisplayName, Result = ResultType, UserAgent, Succeeded = ResultType == '0'),
+      (AADNonInteractiveUserSignInLogs
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AADNonInteractiveUserSignInLogs', CallerIp = IPAddress,
+              Account = UserPrincipalName, Activity = AppDisplayName, Result = ResultType, UserAgent,
+              Succeeded = ResultType == '0'),
+      (AzureActivity
+          | where ingestion_time() > ago(window)
+          | where isnotempty(CallerIpAddress)
+          | project TimeGenerated, SourceTable = 'AzureActivity', CallerIp = CallerIpAddress, Account = Caller,
+              Activity = OperationNameValue, Result = ActivityStatusValue, UserAgent = '',
+              Succeeded = ActivityStatusValue in~ ('Success', 'Succeeded', 'Started', 'Accepted')),
+      (OfficeActivity
+          | where ingestion_time() > ago(window)
+          | where isnotempty(ClientIP)
+          | extend CallerIp = tostring(extract(@'^\[?([0-9a-fA-F:.]+?)\]?(?::\d+)?$', 1, ClientIP))
+          | project TimeGenerated, SourceTable = 'OfficeActivity', CallerIp, Account = UserId,
+              Activity = strcat(OfficeWorkload, ': ', Operation), Result = ResultStatus, UserAgent,
+              Succeeded = ResultStatus !in~ ('Failed', 'False')),
+      (AWSCloudTrail
+          | where ingestion_time() > ago(window)
+          | project TimeGenerated, SourceTable = 'AWSCloudTrail', CallerIp = SourceIpAddress,
+              Account = UserIdentityArn, Activity = strcat(EventSource, ': ', EventName), Result = ErrorCode,
+              UserAgent, Succeeded = isempty(ErrorCode)));
+  let Matched = union
+      (Events | extend IocValue = CallerIp | lookup kind=inner IocAddr on IocValue),
+      (Events | where ipv4_is_in_any_range(CallerIp, IocRanges)
+          | mv-apply Range = IocRanges to typeof(string) on (where ipv4_is_in_range(CallerIp, Range) | take 1)
+          | extend IocValue = Range | lookup kind=inner IocCidr on IocValue);
+  Matched
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), EventCount = count(),
+      SuccessCount = countif(Succeeded), Activities = make_set(Activity, 20), Results = make_set(Result, 10),
+      UserAgents = make_set(UserAgent, 10), SourceTables = make_set(SourceTable, 10)
+      by CallerIp, Account, IocValue, IocType, IocConfidence, IocCategory, IocSources, IocReference, IocContext
+  | where not(IocConfidence == 'medium' and SuccessCount == 0)
+  | extend AlertSeverity = iff(SuccessCount > 0, 'High', 'Medium'), TimeGenerated = EndTime
+  | project TimeGenerated, StartTime, EndTime, CallerIp, Account, EventCount, SuccessCount, Activities, Results,
+      UserAgents, SourceTables, AlertSeverity, IocValue, IocType, IocConfidence, IocCategory, IocSources,
+      IocReference, IocContext
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIp
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account
+customDetails:
+  IocConfidence: IocConfidence
+  IocCategory: IocCategory
+  IocSources: IocSources
+  IocReference: IocReference
+  SuccessCount: SuccessCount
+  SourceTables: SourceTables
+alertDetailsOverride:
+  alertDisplayNameFormat: 'ARTEX IoC {{CallerIp}} used by {{Account}} in cloud or identity logs'
+  alertDescriptionFormat: |
+    {{Account}} called from {{CallerIp}}, a {{IocConfidence}} confidence ARTEX indicator. See the custom details for the reporter, reference URL and success count.
+  alertSeverityColumnName: AlertSeverity
+eventGroupingSettings:
+  aggregationKind: AlertPerResult
+incidentConfiguration:
+  createIncident: true
+  groupingConfiguration:
+    enabled: true
+    reopenClosedIncident: false
+    lookbackDuration: P1D
+    matchingMethod: Selected
+    groupByEntities:
+      - Account
+      - IP
+suppressionDuration: PT1H
+suppressionEnabled: false
+version: 1.0.0
+kind: Scheduled
