@@ -14,7 +14,7 @@ attribution: one `identity` object per reporter, and `external_references` on ea
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/iocs/indicators.csv) | MIT | 384 |
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/consoles.csv) | MIT | 3,754 |
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/artex-proxy-pool.csv) | MIT | 10 |
-| [CipherCortex artex-iocs](https://github.com/CipherCortex/artex-iocs/blob/main/iocs.csv) | MIT | 8,071 |
+| [CipherCortex artex-iocs](https://github.com/CipherCortex/artex-iocs/blob/main/iocs.csv) | MIT | 8,082 |
 | [AOF User-Agent Tracker](https://aof.s4.nz/data/user-agents.json) | MIT | 111 |
 | [Cisco Talos](https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt) | CC0-1.0 | 2,546 |
 | [FBI FLASH 20261113-001 (transcribed by ferlosec/haveibeenartexed)](https://github.com/ferlosec/haveibeenartexed/blob/main/src/haveibeenartexed/data/feed/fbi/indicators.csv) | US government work (public domain) | 29 |
@@ -59,6 +59,7 @@ Only the feeds' public files are used; the licence of each feed applies to its d
 | Darktrace | 7 | 3 |  |  |  | 3 |  | CipherCortex | [1](https://www.darktrace.com/blog/agentic-attacks-in-the-wild-inside-three-artex-investigations) |
 | Threat Landscape | 13 |  |  |  |  |  |  | ThreatDefence | [1](https://threatlandscape.io/blog/antifox-artex-agentic-platform-iis-webshell-aws-secrets) |
 | Cypho | 5 | 1 |  |  | 3 | 3 |  | CipherCortex | [1](https://cypho.io/blogs/artex-ai-pentest-agents-in-the-wild) |
+| flare.io | 5 |  |  |  |  | 4 | 3 | CipherCortex | [1](https://flare.io/learn/resources/blog/lola-ai-agent-storm-3358-artex-driven-bank-intrusions) |
 | InfraWatch |  |  |  | 5 | 2 | 5 |  | CipherCortex | [1](https://infrawatch.com/blog/artex-us-government-servers-nemesiis) [2](https://x.com/Darkfibr3/status/2131868844017037565) |
 | NVISO Labs | 1 | 1 |  | 9 |  | 1 |  | CipherCortex | [1](https://blog.nviso.eu/2026/11/23/artex-fog0003-zqagent-backdoor/) |
 | Blackpoint Cyber |  |  |  | 3 |  | 8 |  | CipherCortex | [1](https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/) [2](https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity) |
@@ -87,6 +88,7 @@ Only the feeds' public files are used; the licence of each feed applies to its d
 | DIVD |  |  |  |  |  |  | 2 | CipherCortex | [1](https://www.divd.nl/hacked/) [2](https://www.linkedin.com/posts/divd-nl_let-us-introduce-you-to-artex-now-that-our-activity-7521918922900754436-FSF-) |
 | Dragos |  |  |  |  | 2 |  |  | CipherCortex, ThreatDefence | [1](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens) |
 | First-hand edge (CDN and WAF) logs reported in issue 120 |  |  |  |  | 1 | 1 |  | ThreatDefence | [1](https://github.com/ThreatDefence/agentic-attack-detections/issues/120) |
+| Flare |  |  |  |  |  | 2 |  | CipherCortex | [1](https://flare.io/learn/resources/blog/lola-ai-agent-storm-3358-artex-driven-bank-intrusions) |
 | Sysdig |  |  |  |  |  |  | 2 | CipherCortex | [1](https://www.sysdig.com/blog/ai-agent-exploits-zammad-zero-days-in-divd-breach-what-we-know-and-how-to-detect-it) |
 | ThreatDefence and Fortinet |  | 2 |  |  |  |  |  | direct | [1](https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers) |
 | Abhi Security | 1 |  |  |  |  |  |  | CipherCortex | [1](https://abhisecurity.com/writing/beyond-artex-exposed-ai-offensive-frameworks) |

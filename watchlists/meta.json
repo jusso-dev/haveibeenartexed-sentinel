@@ -26,8 +26,8 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8071,
-      "sha256": "c41508a4969e43f8109d80c4907adbeea0ec239d6ceccfb4f3a3d5bd34a1f44e"
+      "rows": 8082,
+      "sha256": "029d88333324ed396979fcc48e0f8c39432b22b15341bdd36c77d9b0a2b99ca6"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
@@ -55,10 +55,10 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5397,
+      "rows": 5398,
       "high": 241,
       "medium": 4880,
-      "low": 276
+      "low": 277
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -90,15 +90,15 @@
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 221,
-      "high": 129,
+      "rows": 227,
+      "high": 135,
       "medium": 13,
       "low": 79
     },
     "ArtexIoC_CVE": {
       "description": "CVEs exploited by ARTEX operators in reported intrusions",
-      "rows": 22,
-      "high": 18,
+      "rows": 25,
+      "high": 21,
       "medium": 4,
       "low": 0
     }
@@ -243,6 +243,12 @@
     ],
     "First-hand edge (CDN and WAF) logs reported in issue 120": [
       "https://github.com/ThreatDefence/agentic-attack-detections/issues/120"
+    ],
+    "Flare": [
+      "https://flare.io/learn/resources/blog/lola-ai-agent-storm-3358-artex-driven-bank-intrusions"
+    ],
+    "flare.io": [
+      "https://flare.io/learn/resources/blog/lola-ai-agent-storm-3358-artex-driven-bank-intrusions"
     ],
     "Fortinet": [
       "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers"
