@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8082,
-      "sha256": "029d88333324ed396979fcc48e0f8c39432b22b15341bdd36c77d9b0a2b99ca6"
+      "rows": 8099,
+      "sha256": "d241f59110d74f73f03ac1bd885b817f8a123bf2d63f37648e935d1a30a6def5"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
       "rows": 111,
-      "sha256": "4ce96981a8c1d107425d52adc22eec9510fc6540c4561282be9a745549c6b8aa"
+      "sha256": "4d28735a69dc1de598b2df4b8304574750a1edace4112e724d3597d31b21eb41"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -57,8 +57,8 @@
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
       "rows": 5398,
       "high": 241,
-      "medium": 4880,
-      "low": 277
+      "medium": 4877,
+      "low": 280
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -83,15 +83,15 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 124,
-      "high": 61,
-      "medium": 46,
+      "rows": 125,
+      "high": 63,
+      "medium": 45,
       "low": 17
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 227,
-      "high": 135,
+      "rows": 242,
+      "high": 150,
       "medium": 13,
       "low": 79
     },
@@ -125,6 +125,7 @@
       "https://accenture.github.io/cyber-intelligence/artex-intrusion/"
     ],
     "Amazon Threat Intelligence": [
+      "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/",
       "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
     ],
     "AOF User-Agent Tracker": [
