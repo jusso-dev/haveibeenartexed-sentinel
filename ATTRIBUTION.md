@@ -1,7 +1,7 @@
 # Attribution
 
 Every indicator in this repository credits the organisation that first reported it. This file is
-generated from the watchlists on 2026-12-20; do not edit it by hand.
+generated from the watchlists on 2026-12-21; do not edit it by hand.
 
 Each watchlist row has a `Sources` column (the reporters, and the feed each one came through) and a
 `Reference` column (the report URL). The STIX 2.1 bundles in [`stix/`](stix/) carry the same
@@ -14,8 +14,8 @@ attribution: one `identity` object per reporter, and `external_references` on ea
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/iocs/indicators.csv) | MIT | 384 |
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/consoles.csv) | MIT | 3,754 |
 | [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections/blob/main/exposure/artex-proxy-pool.csv) | MIT | 10 |
-| [CipherCortex artex-iocs](https://github.com/CipherCortex/artex-iocs/blob/main/iocs.csv) | MIT | 8,099 |
-| [AOF User-Agent Tracker](https://aof.s4.nz/data/user-agents.json) | MIT | 111 |
+| [CipherCortex artex-iocs](https://github.com/CipherCortex/artex-iocs/blob/main/iocs.csv) | MIT | 8,108 |
+| [AOF User-Agent Tracker](https://aof.s4.nz/data/user-agents.json) | MIT | 113 |
 | [Cisco Talos](https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt) | CC0-1.0 | 2,546 |
 | [FBI FLASH 20261113-001 (transcribed by ferlosec/haveibeenartexed)](https://github.com/ferlosec/haveibeenartexed/blob/main/src/haveibeenartexed/data/feed/fbi/indicators.csv) | US government work (public domain) | 29 |
 
@@ -32,7 +32,7 @@ Only the feeds' public files are used; the licence of each feed applies to its d
 | Cisco Talos | 2,546 |  |  |  |  |  |  | CipherCortex, direct | [1](https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt) [2](https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt) [3](https://3375217.fs1.hubspotusercontent-na1.net/hubfs/3375217/ReveringLabs_IOCs_artex.csv) |
 | FBI FLASH 20261113-001 | 126 | 1 |  |  | 1 |  |  | CipherCortex, direct | [1](https://www.ic3.gov/PSA/2026/PSA261205) [2](https://www.ic3.gov/CSA/2026/261113.csv) [3](https://www.ic3.gov/CSA/2026/261113.pdf) |
 | Group-IB | 16 |  |  | 111 |  |  |  | CipherCortex | [1](https://www.group-ib.com/blog/cybersuperman-ai-agent/) |
-| AOF User-Agent Tracker |  |  |  |  | 108 |  |  | direct | [1](https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/) [2](https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage) [3](https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/) |
+| AOF User-Agent Tracker |  |  |  |  | 110 |  |  | direct | [1](https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/) [2](https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage) [3](https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/) |
 | FBI PSA I-120526-PSA | 102 |  |  |  | 1 |  |  | ThreatDefence | [1](https://www.ic3.gov/PSA/2026/PSA261205) |
 | Wiz Research | 78 |  |  |  | 2 | 3 |  | CipherCortex, ThreatDefence | [1](https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks) [2](https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors) |
 | Microsoft Threat Intelligence | 20 | 2 | 5 | 20 | 3 | 20 |  | CipherCortex, ThreatDefence | [1](https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/) [2](https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/) [3](https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/) |
@@ -72,6 +72,7 @@ Only the feeds' public files are used; the licence of each feed applies to its d
 | Zafran | 2 | 1 |  | 1 |  | 3 | 2 | CipherCortex | [1](https://www.zafran.io/resources/ai-agents-breached-federal-agencies) |
 | MalwareMustDie MMD-072-2026 |  | 6 |  |  | 2 |  |  | ThreatDefence | [1](https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html) |
 | Cynet | 1 | 1 | 1 | 1 |  | 2 | 1 | CipherCortex | [1](https://www.cynet.com/blog/beyond-recon-what-cynet-telemetry-reveals-about-nemesiis-cve-2026-142748-ransomware-staging-artex-fleet-and-active-post-exploitation/) [2](https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/) [3](https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity) |
+| Binary Defense |  |  |  |  |  | 6 |  | CipherCortex | [1](https://binarydefense.com/resources/blog/the-art-of-exploitation-what-artex-leaves-behind) |
 | Dosu incident report | 2 | 3 | 1 |  |  |  |  | CipherCortex | [1](https://dosu.dev/security/incident-2026-11-02) |
 | Field Effect |  |  |  | 1 |  | 5 |  | CipherCortex | [1](https://fieldeffect.com/blog/nemesiis-how-the-campaign-evolved) [2](https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity) |
 | Norforge | 3 | 3 |  |  |  |  |  | CipherCortex | [1](https://norforge.com/blog/camouflaged-artex) |

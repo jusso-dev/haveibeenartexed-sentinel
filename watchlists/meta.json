@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20",
+  "generated": "2026-12-21",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8099,
-      "sha256": "d241f59110d74f73f03ac1bd885b817f8a123bf2d63f37648e935d1a30a6def5"
+      "rows": 8108,
+      "sha256": "1aab5411f78063025237a3a8c1b62318ca7774d2c96b059bdf7a4bbcd77beede"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 111,
-      "sha256": "4d28735a69dc1de598b2df4b8304574750a1edace4112e724d3597d31b21eb41"
+      "rows": 113,
+      "sha256": "09fce2fc8322f76297399d7c4e051d6d07862e4a97c95868c9a82c4732d64ec5"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -57,8 +57,8 @@
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
       "rows": 5398,
       "high": 241,
-      "medium": 4877,
-      "low": 280
+      "medium": 4874,
+      "low": 283
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -83,15 +83,15 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 125,
-      "high": 63,
+      "rows": 127,
+      "high": 65,
       "medium": 45,
       "low": 17
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 242,
-      "high": 150,
+      "rows": 248,
+      "high": 156,
       "medium": 13,
       "low": 79
     },
@@ -108,6 +108,7 @@
     "allowlisted domain": 10,
     "artifact placeholder not matchable": 1,
     "artifact too short": 1,
+    "artifact wildcard not matchable": 2,
     "file glob not matchable": 2,
     "file path pattern not matchable": 9,
     "generic file name": 8,
@@ -144,6 +145,9 @@
     ],
     "BadByte, via e2e-assure": [
       "https://e2e-assure.com/guide/artex-attacks"
+    ],
+    "Binary Defense": [
+      "https://binarydefense.com/resources/blog/the-art-of-exploitation-what-artex-leaves-behind"
     ],
     "Bitrise incident report": [
       "https://bitrise.io/artex-incident-report"
