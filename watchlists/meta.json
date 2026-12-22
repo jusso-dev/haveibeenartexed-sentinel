@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8108,
-      "sha256": "1aab5411f78063025237a3a8c1b62318ca7774d2c96b059bdf7a4bbcd77beede"
+      "rows": 8182,
+      "sha256": "1a6f0485432f10fa0da6c7437fa660e438202f674ae88366d9efe09eb157b3f7"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 113,
-      "sha256": "09fce2fc8322f76297399d7c4e051d6d07862e4a97c95868c9a82c4732d64ec5"
+      "rows": 114,
+      "sha256": "5dabe6825dcf0b196a1b50dae75f18d5b1805c1fa887ec62d993f64b67b08963"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -55,17 +55,17 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5398,
-      "high": 241,
-      "medium": 4874,
-      "low": 283
+      "rows": 5441,
+      "high": 254,
+      "medium": 4869,
+      "low": 318
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
-      "rows": 43,
+      "rows": 44,
       "high": 30,
       "medium": 3,
-      "low": 10
+      "low": 11
     },
     "ArtexIoC_Url": {
       "description": "Payload, beacon and webshell URLs",
@@ -83,24 +83,24 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 127,
-      "high": 65,
+      "rows": 131,
+      "high": 68,
       "medium": 45,
-      "low": 17
+      "low": 18
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 248,
+      "rows": 252,
       "high": 156,
       "medium": 13,
-      "low": 79
+      "low": 83
     },
     "ArtexIoC_CVE": {
       "description": "CVEs exploited by ARTEX operators in reported intrusions",
-      "rows": 25,
+      "rows": 28,
       "high": 21,
       "medium": 4,
-      "low": 0
+      "low": 3
     }
   },
   "skipped": {
@@ -113,7 +113,7 @@
     "file path pattern not matchable": 9,
     "generic file name": 8,
     "invalid URL": 1,
-    "marker not matchable": 26,
+    "marker not matchable": 29,
     "stock browser user agent": 1,
     "user agent too short": 2,
     "user agent wildcard not matchable": 4
@@ -269,6 +269,7 @@
       "https://www.group-ib.com/blog/cybersuperman-ai-agent/"
     ],
     "Hunt.io": [
+      "https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers",
       "https://hunt.io/blog/artex-south-korea-bank-infrastructure"
     ],
     "Huntback": [
@@ -307,6 +308,7 @@
       "https://www.dfs.ny.gov/industry_guidance/industry_letters/20261121-cybersecurity-alert-Artex-AI"
     ],
     "Palo Alto Unit 42": [
+      "https://raw.githubusercontent.com/PaloAltoNetworks/Unit42-timely-threat-intel/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt",
       "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt",
       "https://raw.githubusercontent.com/PaloAltoNetworks/Unit42-timely-threat-intel/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt",
       "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt"
@@ -315,8 +317,15 @@
       "https://blog.previdian.com/artex-traffic-previdian-threat-intelligence-report-november-2026/",
       "https://blog.previdian.com/uncovering-an-artex-linked-offensive-operation-in-the-wild/"
     ],
+    "Proofpoint Emerging Threats": [
+      "https://www.proofpoint.com/us/blog/threat-insight/security-brief-emerging-threats-artex-signatures-available-community"
+    ],
+    "proofpoint.com": [
+      "https://www.proofpoint.com/us/blog/threat-insight/security-brief-emerging-threats-artex-signatures-available-community"
+    ],
     "Researcher posts on X": [
       "https://x.com/Darkfibr3/status/2131868844017037565",
+      "https://x.com/crocodylii/status/2135333049508433927",
       "https://x.com/akaclandestine/status/2129304301818593506",
       "https://x.com/rayyanekaputra/status/2132694782606778818"
     ],
@@ -347,6 +356,9 @@
     ],
     "Terrace Networks": [
       "https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/"
+    ],
+    "thehackernews.com": [
+      "https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html"
     ],
     "Threat Landscape": [
       "https://threatlandscape.io/blog/antifox-artex-agentic-platform-iis-webshell-aws-secrets"
