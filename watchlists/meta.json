@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8182,
-      "sha256": "1a6f0485432f10fa0da6c7437fa660e438202f674ae88366d9efe09eb157b3f7"
+      "rows": 8185,
+      "sha256": "15b855ff499986141fb536990d8ceea5b3c36a08bb34f75d6bb7e35f5fed0fea"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 114,
-      "sha256": "5dabe6825dcf0b196a1b50dae75f18d5b1805c1fa887ec62d993f64b67b08963"
+      "rows": 117,
+      "sha256": "c1931bc2dad4fc9bcf72b3f5f4e100ea14cf2200bc982af3ad3d8c814ba4728e"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -55,10 +55,10 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5441,
+      "rows": 5444,
       "high": 254,
-      "medium": 4869,
-      "low": 318
+      "medium": 4868,
+      "low": 322
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -83,9 +83,9 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 131,
-      "high": 68,
-      "medium": 45,
+      "rows": 134,
+      "high": 70,
+      "medium": 46,
       "low": 18
     },
     "ArtexIoC_Artifact": {
@@ -268,6 +268,9 @@
     "Group-IB": [
       "https://www.group-ib.com/blog/cybersuperman-ai-agent/"
     ],
+    "hub.ivanti.com": [
+      "https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US"
+    ],
     "Hunt.io": [
       "https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers",
       "https://hunt.io/blog/artex-south-korea-bank-infrastructure"
@@ -293,10 +296,10 @@
     ],
     "Microsoft Threat Intelligence": [
       "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
+      "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/",
       "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/",
       "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
-      "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/",
-      "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"
+      "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/"
     ],
     "Norforge": [
       "https://norforge.com/blog/camouflaged-artex"
