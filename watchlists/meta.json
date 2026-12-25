@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-25",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
       "source": "ThreatDefence agentic-attack-detections",
       "licence": "MIT",
       "rows": 384,
-      "sha256": "9af0d984ceda9685543acdfb6ca7e9bd14cf742d9b902e359f3df9ce34fafeec"
+      "sha256": "77423b54699a44005aaecb3dbf420e399a64e09188b6b8a3e8ff73d6bd476271"
     },
     "threatdefence_consoles": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8185,
-      "sha256": "15b855ff499986141fb536990d8ceea5b3c36a08bb34f75d6bb7e35f5fed0fea"
+      "rows": 8225,
+      "sha256": "de784cf74a8b031ca9968c3e01efcdc509e62bcc37c202ecdd1136c9e707bc7d"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 117,
-      "sha256": "c1931bc2dad4fc9bcf72b3f5f4e100ea14cf2200bc982af3ad3d8c814ba4728e"
+      "rows": 128,
+      "sha256": "9a05f4748572e6fa8171987b5637e222d51c3d19b6c3a42a8aaa18de09ef1fc6"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -44,21 +44,21 @@
       "sha256": "93a34547e6a552cc2fdaf56fdc81b3790d2d4ae4ee6f5fd09dce4cb8a4575042"
     },
     "fbi": {
-      "url": "https://raw.githubusercontent.com/ferlosec/haveibeenartexed/main/src/haveibeenartexed/data/feed/fbi/indicators.csv",
+      "url": "https://raw.githubusercontent.com/ferlosec/haveibeenartexed/main/src/haveibeenartexed/data/feed/fbi/261113.csv",
       "source": "FBI FLASH 20261113-001 (transcribed by ferlosec/haveibeenartexed)",
       "licence": "US government work (public domain)",
       "rows": 29,
-      "sha256": "4ef8238221ca2f99507edd6f203a91f97f9921d46ddc0192b36e8bd725ca77b6"
+      "sha256": "2d08e9f7e3543440132f327433f83e46000fb2c181d5dd5f3050bb52f77ca46e"
     }
   },
   "manual_rows": 0,
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5444,
-      "high": 254,
-      "medium": 4868,
-      "low": 322
+      "rows": 5449,
+      "high": 259,
+      "medium": 4858,
+      "low": 332
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -76,31 +76,31 @@
     },
     "ArtexIoC_FileHash": {
       "description": "SHA256, SHA1 and MD5 hashes of ARTEX payloads and tooling",
-      "rows": 441,
-      "high": 412,
+      "rows": 451,
+      "high": 422,
       "medium": 8,
       "low": 21
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 134,
-      "high": 70,
-      "medium": 46,
+      "rows": 149,
+      "high": 84,
+      "medium": 47,
       "low": 18
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 252,
-      "high": 156,
+      "rows": 262,
+      "high": 166,
       "medium": 13,
       "low": 83
     },
     "ArtexIoC_CVE": {
       "description": "CVEs exploited by ARTEX operators in reported intrusions",
-      "rows": 28,
+      "rows": 29,
       "high": 21,
       "medium": 4,
-      "low": 3
+      "low": 4
     }
   },
   "skipped": {
@@ -108,12 +108,13 @@
     "allowlisted domain": 10,
     "artifact placeholder not matchable": 1,
     "artifact too short": 1,
-    "artifact wildcard not matchable": 2,
+    "artifact wildcard not matchable": 3,
     "file glob not matchable": 2,
     "file path pattern not matchable": 9,
     "generic file name": 8,
     "invalid URL": 1,
-    "marker not matchable": 29,
+    "invalid domain": 1,
+    "marker not matchable": 30,
     "stock browser user agent": 1,
     "user agent too short": 2,
     "user agent wildcard not matchable": 4
@@ -291,8 +292,17 @@
     "JFrog": [
       "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
     ],
+    "Lupovis": [
+      "https://www.lupovis.io/blog/artex-ai-agent-19-hours-137-products-how-to-detect"
+    ],
+    "lupovis.io": [
+      "https://www.lupovis.io/blog/artex-ai-agent-19-hours-137-products-how-to-detect"
+    ],
     "MalwareMustDie MMD-072-2026": [
       "https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html"
+    ],
+    "Marco Pedrinazzi (inthecyber.com)": [
+      "https://posts.inthecyber.com/tales-of-an-ollama-honeypot-part-9-how-artex-fell-into-my-trap-and-exposed-two-campaigns-b00c022d0313"
     ],
     "Microsoft Threat Intelligence": [
       "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
@@ -300,6 +310,9 @@
       "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/",
       "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
       "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/"
+    ],
+    "NetAskari": [
+      "https://netaskari.substack.com/p/chasing-the-flyfire-chinese-campaign"
     ],
     "Norforge": [
       "https://norforge.com/blog/camouflaged-artex"
@@ -315,6 +328,9 @@
       "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt",
       "https://raw.githubusercontent.com/PaloAltoNetworks/Unit42-timely-threat-intel/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt",
       "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt"
+    ],
+    "posts.inthecyber.com": [
+      "https://posts.inthecyber.com/tales-of-an-ollama-honeypot-part-9-how-artex-fell-into-my-trap-and-exposed-two-campaigns-b00c022d0313"
     ],
     "Previdian": [
       "https://blog.previdian.com/artex-traffic-previdian-threat-intelligence-report-november-2026/",
@@ -334,7 +350,8 @@
     ],
     "ReversingLabs": [
       "https://3375217.fs1.hubspotusercontent-na1.net/hubfs/3375217/ReveringLabs_IOCs_artex.csv",
-      "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks"
+      "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks",
+      "https://www.reversinglabs.com/blog/threat-researchers-notebook-nukerat"
     ],
     "RST Cloud": [
       "https://www.rstcloud.com/hunting-ai-harnesses-cairn-artex-pentagi/"
@@ -345,8 +362,12 @@
     "SentinelOne": [
       "https://www.sentinelone.com/blog/artex-unmasked-the-rise-of-ai-powered-artex-in-cybercrime-espionage/"
     ],
+    "Silent Push": [
+      "https://www.silentpush.com/blog/ai-offensive-frameworks-southeast-asia-payments-recon/"
+    ],
     "SOCRadar": [
-      "https://socradar.io/blog/global-nemesiis-pandemic/"
+      "https://socradar.io/blog/global-nemesiis-pandemic/",
+      "https://socradar.io/wp-content/uploads/2026/12/artex-agents-us-government-networks.pdf"
     ],
     "Sophos": [
       "https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign"
