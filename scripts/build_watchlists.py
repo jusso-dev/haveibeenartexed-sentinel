@@ -65,7 +65,7 @@ FEEDS = [
          "AOF User-Agent Tracker", "MIT", 50),
     Feed("talos", "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt", None,
          "Cisco Talos", "CC0-1.0", 1000),
-    Feed("fbi", "https://raw.githubusercontent.com/ferlosec/haveibeenartexed/main/src/haveibeenartexed/data/feed/fbi/indicators.csv",
+    Feed("fbi", "https://raw.githubusercontent.com/ferlosec/haveibeenartexed/main/src/haveibeenartexed/data/feed/fbi/261113.csv",
          None, "FBI FLASH 20261113-001 (transcribed by ferlosec/haveibeenartexed)", "US government work (public domain)", 10),
 ]
 
@@ -604,16 +604,24 @@ def parse_talos(col: Collector, text: str) -> int:
 
 
 def parse_fbi(col: Collector, text: str) -> int:
-    rows = read_csv(text)
-    for r in rows:
-        t, v, rank = r["type"], r["value"], conf(r["confidence"])
-        ref = r.get("source_url", "https://www.ic3.gov/csa/2026/261113.pdf")
-        first = norm_date(r.get("reported", ""))
-        if t == "ipv4":
-            add_ip(col, v, rank, "reported", "FBI FLASH 20261113-001", ref, r.get("context", ""), first)
-        elif t == "domain":
-            add_domain(col, v, rank, "reported", "FBI FLASH 20261113-001", ref, r.get("context", ""), first)
-    return len(rows)
+    """The FLASH's own IOC,Description spreadsheet. It gives no confidence: indicators are high, except the
+    'Outbound API calls' entries, which are AI services also used legitimately. Blank rows and the trailing
+    disclaimer (no Description) are not indicators."""
+    reader = csv.DictReader(io.StringIO(text))
+    if reader.fieldnames and not {"IOC", "Description"} <= set(reader.fieldnames):
+        raise RuntimeError(f"fbi: expected columns IOC,Description, got {','.join(reader.fieldnames)}")
+    src, ref, first = "FBI FLASH 20261113-001", "https://www.ic3.gov/csa/2026/261113.pdf", "2026-11-13"
+    n = 0
+    for r in reader:
+        v, desc = (r.get("IOC") or "").strip(), (r.get("Description") or "").strip()
+        if not v or not desc:
+            continue
+        n += 1
+        rank, context = 3, f"{src}: {desc}"
+        if desc.lower() == "outbound api calls":
+            rank, context = 1, f"{context}; an AI service also used legitimately"
+        (add_ip if parse_ip(v) else add_domain)(col, v, rank, "reported", src, ref, context, first)
+    return n
 
 
 def parse_manual(col: Collector, path: Path) -> int:

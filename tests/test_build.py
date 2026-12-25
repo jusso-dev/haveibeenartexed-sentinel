@@ -139,6 +139,23 @@ class DomainUrlTests(unittest.TestCase):
         self.assertEqual({i.indicator for i in only(col, "ArtexIoC_Url")}, {"http://down.zhzy999.net/sec.exe"})
 
 
+class FbiTests(unittest.TestCase):
+    TEXT = ("IOC,Description\n38.244.50.120,IP Address\nxcai.pro,Domain\napi.x.ai,Outbound API calls\n,\n"
+            "The artifacts contained in this spreadsheet should not be considered standalone indicators.,\n")
+
+    def test_flash_spreadsheet(self):
+        col = collector()
+        self.assertEqual(bw.parse_fbi(col, self.TEXT), 3)
+        ips, domains = only(col, "ArtexIoC_IP"), {i.indicator: i for i in only(col, "ArtexIoC_Domain")}
+        self.assertEqual([(i.indicator, i.rank, i.first_seen) for i in ips], [("38.244.50.120", 3, "2026-11-13")])
+        self.assertEqual(domains["xcai.pro"].context, "FBI FLASH 20261113-001: Domain")
+        self.assertEqual(domains["api.x.ai"].rank, 1)
+
+    def test_unexpected_columns_refused(self):
+        with self.assertRaises(RuntimeError):
+            bw.parse_fbi(collector(), "type,value\nipv4,38.244.50.120\n")
+
+
 class StixTests(unittest.TestCase):
     def test_patterns(self):
         cases = {
