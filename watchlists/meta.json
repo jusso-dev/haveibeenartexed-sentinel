@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25",
+  "generated": "2026-12-27",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8225,
-      "sha256": "de784cf74a8b031ca9968c3e01efcdc509e62bcc37c202ecdd1136c9e707bc7d"
+      "rows": 8405,
+      "sha256": "b8c4d4fb994981d3b61390dff9cd6a022bbeb247b2e0a05cc8142b5e5919b5da"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 128,
-      "sha256": "9a05f4748572e6fa8171987b5637e222d51c3d19b6c3a42a8aaa18de09ef1fc6"
+      "rows": 158,
+      "sha256": "3d3a20f329326b306b9eb612d0c9d077fb3cd6e2a15b4ab9bc6de39627925d85"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -55,24 +55,24 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5449,
-      "high": 259,
-      "medium": 4858,
-      "low": 332
+      "rows": 5513,
+      "high": 318,
+      "medium": 4847,
+      "low": 348
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
-      "rows": 44,
-      "high": 30,
+      "rows": 47,
+      "high": 32,
       "medium": 3,
-      "low": 11
+      "low": 12
     },
     "ArtexIoC_Url": {
       "description": "Payload, beacon and webshell URLs",
-      "rows": 21,
+      "rows": 23,
       "high": 8,
       "medium": 0,
-      "low": 13
+      "low": 15
     },
     "ArtexIoC_FileHash": {
       "description": "SHA256, SHA1 and MD5 hashes of ARTEX payloads and tooling",
@@ -83,22 +83,22 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 149,
-      "high": 84,
-      "medium": 47,
-      "low": 18
+      "rows": 185,
+      "high": 115,
+      "medium": 51,
+      "low": 19
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 262,
-      "high": 166,
+      "rows": 314,
+      "high": 210,
       "medium": 13,
-      "low": 83
+      "low": 91
     },
     "ArtexIoC_CVE": {
       "description": "CVEs exploited by ARTEX operators in reported intrusions",
-      "rows": 29,
-      "high": 21,
+      "rows": 42,
+      "high": 34,
       "medium": 4,
       "low": 4
     }
@@ -106,7 +106,7 @@
   "skipped": {
     "allowlisted URL host": 2,
     "allowlisted domain": 10,
-    "artifact placeholder not matchable": 1,
+    "artifact placeholder not matchable": 5,
     "artifact too short": 1,
     "artifact wildcard not matchable": 3,
     "file glob not matchable": 2,
@@ -114,7 +114,7 @@
     "generic file name": 8,
     "invalid URL": 1,
     "invalid domain": 1,
-    "marker not matchable": 30,
+    "marker not matchable": 37,
     "stock browser user agent": 1,
     "user agent too short": 2,
     "user agent wildcard not matchable": 4
@@ -131,11 +131,11 @@
       "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"
     ],
     "AOF User-Agent Tracker": [
+      "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/",
       "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
       "https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage",
       "https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/",
-      "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/",
-      "https://corelight.com/blog/detecting-and-hunting-artex-with-corelight"
+      "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/"
     ],
     "Arctic Wolf Labs": [
       "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/",
@@ -146,6 +146,9 @@
     ],
     "BadByte, via e2e-assure": [
       "https://e2e-assure.com/guide/artex-attacks"
+    ],
+    "BI.ZONE": [
+      "https://bi.zone/expertise/blog/kak-zloumyshlenniki-ispolzuyut-ii-v-atakakh-na-rossiyskie-kompanii/"
     ],
     "Binary Defense": [
       "https://binarydefense.com/resources/blog/the-art-of-exploitation-what-artex-leaves-behind"
@@ -193,8 +196,8 @@
       "https://www.cynet.com/blog/beyond-recon-what-cynet-telemetry-reveals-about-nemesiis-cve-2026-142748-ransomware-staging-artex-fleet-and-active-post-exploitation/",
       "https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/",
       "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity",
-      "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
-      "https://socradar.io/blog/global-nemesiis-pandemic/"
+      "https://bi.zone/expertise/blog/kak-zloumyshlenniki-ispolzuyut-ii-v-atakakh-na-rossiyskie-kompanii/",
+      "https://infrawatch.com/blog/artex-us-government-servers-nemesiis"
     ],
     "Cypho": [
       "https://cypho.io/blogs/artex-ai-pentest-agents-in-the-wild"
@@ -224,6 +227,12 @@
     "eSentire": [
       "https://www.esentire.com/security-advisories/increase-in-artex-and-other-autonomous-penetration-testing-framework-usage",
       "https://www.esentire.com/blog/iis-it-over-yet-tracking-nemesiis-exploitation-and-post-compromise-activity"
+    ],
+    "Etugen": [
+      "https://etugen.io/blog/artex-autonomous-swarm-financial-igaming/"
+    ],
+    "etugen.io": [
+      "https://etugen.io/blog/artex-autonomous-swarm-financial-igaming/"
     ],
     "Exaforce": [
       "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"
@@ -272,6 +281,9 @@
     "hub.ivanti.com": [
       "https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US"
     ],
+    "Hudson Rock": [
+      "https://www.infostealers.com/article/how-infostealer-credentials-fuel-artex-attacks/"
+    ],
     "Hunt.io": [
       "https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers",
       "https://hunt.io/blog/artex-south-korea-bank-infrastructure"
@@ -289,14 +301,19 @@
       "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
       "https://x.com/Darkfibr3/status/2131868844017037565"
     ],
+    "James Brine": [
+      "https://jamesbrine.com.au/intel/artex/"
+    ],
     "JFrog": [
       "https://research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/"
     ],
     "Lupovis": [
+      "https://www.lupovis.io/blog/ai-agent-hong-kong-travellers-unflown-call-list",
       "https://www.lupovis.io/blog/artex-ai-agent-19-hours-137-products-how-to-detect"
     ],
     "lupovis.io": [
-      "https://www.lupovis.io/blog/artex-ai-agent-19-hours-137-products-how-to-detect"
+      "https://www.lupovis.io/blog/artex-ai-agent-19-hours-137-products-how-to-detect",
+      "https://www.lupovis.io/blog/ai-agent-hong-kong-travellers-unflown-call-list"
     ],
     "MalwareMustDie MMD-072-2026": [
       "https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html"
@@ -396,6 +413,12 @@
     ],
     "ThreatDefence and Fortinet": [
       "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers"
+    ],
+    "VulnCheck": [
+      "https://www.vulncheck.com/blog/hunting-for-artex"
+    ],
+    "vulncheck.com": [
+      "https://www.vulncheck.com/blog/hunting-for-artex"
     ],
     "Wiz Research": [
       "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks",
