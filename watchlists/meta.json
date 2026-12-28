@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27",
+  "generated": "2026-12-28",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8405,
-      "sha256": "b8c4d4fb994981d3b61390dff9cd6a022bbeb247b2e0a05cc8142b5e5919b5da"
+      "rows": 8407,
+      "sha256": "d8b443712983148c461172afe4a65376b59e157a58862916469dd3346d6599ed"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 158,
-      "sha256": "3d3a20f329326b306b9eb612d0c9d077fb3cd6e2a15b4ab9bc6de39627925d85"
+      "rows": 160,
+      "sha256": "377e51762bd729aa76c86c2cd9af82cc9868ebcc3a821c0175a4444fd7a81519"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -55,10 +55,10 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5513,
-      "high": 318,
-      "medium": 4847,
-      "low": 348
+      "rows": 5514,
+      "high": 319,
+      "medium": 4833,
+      "low": 362
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -83,8 +83,8 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 185,
-      "high": 115,
+      "rows": 186,
+      "high": 116,
       "medium": 51,
       "low": 19
     },
@@ -97,8 +97,8 @@
     },
     "ArtexIoC_CVE": {
       "description": "CVEs exploited by ARTEX operators in reported intrusions",
-      "rows": 42,
-      "high": 34,
+      "rows": 43,
+      "high": 35,
       "medium": 4,
       "low": 4
     }
@@ -231,9 +231,6 @@
     "Etugen": [
       "https://etugen.io/blog/artex-autonomous-swarm-financial-igaming/"
     ],
-    "etugen.io": [
-      "https://etugen.io/blog/artex-autonomous-swarm-financial-igaming/"
-    ],
     "Exaforce": [
       "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"
     ],
@@ -296,6 +293,9 @@
     "Huntress": [
       "https://www.huntress.com/blog/vendor-credential-enables-unauthorized-access",
       "https://www.huntress.com/blog/detecting-artex-intrusions"
+    ],
+    "Ido Naor (@IdoNaor1 / Security Joes)": [
+      "https://x.com/IdoNaor1/status/2137428188083130371"
     ],
     "InfraWatch": [
       "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
