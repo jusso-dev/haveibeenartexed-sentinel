@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8407,
-      "sha256": "d8b443712983148c461172afe4a65376b59e157a58862916469dd3346d6599ed"
+      "rows": 8413,
+      "sha256": "ad4f24a5ae2e67a3f46e4ccc670e21c8d418ad2e9c34f82391e70ebd5892f18a"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 160,
-      "sha256": "377e51762bd729aa76c86c2cd9af82cc9868ebcc3a821c0175a4444fd7a81519"
+      "rows": 171,
+      "sha256": "92ec568f1500ad720d8a537b34da9d8e672e60edca6c8b0c40ad3c7754a6714d"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -55,10 +55,10 @@
   "watchlists": {
     "ArtexIoC_IP": {
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
-      "rows": 5514,
-      "high": 319,
-      "medium": 4833,
-      "low": 362
+      "rows": 5516,
+      "high": 321,
+      "medium": 4826,
+      "low": 369
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -83,15 +83,15 @@
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 186,
-      "high": 116,
-      "medium": 51,
+      "rows": 197,
+      "high": 125,
+      "medium": 53,
       "low": 19
     },
     "ArtexIoC_Artifact": {
       "description": "File names, paths, URI and command-line markers, scheduled tasks",
-      "rows": 314,
-      "high": 210,
+      "rows": 317,
+      "high": 213,
       "medium": 13,
       "low": 91
     },
@@ -265,6 +265,9 @@
     "Fortinet": [
       "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers"
     ],
+    "Frappe": [
+      "https://frappe.io/blog/frappe-cloud/security-incident-23-12-2026"
+    ],
     "GitHub researcher reports": [
       "https://github.com/sophoslabs/IoCs/blob/master/NemesIIS_IOCs_Dec2026.csv",
       "https://fieldeffect.com/blog/nemesiis-how-the-campaign-evolved"
@@ -295,7 +298,9 @@
       "https://www.huntress.com/blog/detecting-artex-intrusions"
     ],
     "Ido Naor (@IdoNaor1 / Security Joes)": [
-      "https://x.com/IdoNaor1/status/2137428188083130371"
+      "https://x.com/IdoNaor1/status/2137669267763896479",
+      "https://x.com/IdoNaor1/status/2137428188083130371",
+      "https://x.com/IdoNaor1/status/2137669270838358201"
     ],
     "InfraWatch": [
       "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
