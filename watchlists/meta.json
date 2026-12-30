@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8413,
-      "sha256": "ad4f24a5ae2e67a3f46e4ccc670e21c8d418ad2e9c34f82391e70ebd5892f18a"
+      "rows": 8440,
+      "sha256": "9da0561a4b846541293f1f5c7bf9a7e8849dbb4827ed57a47dc728fd92b7994e"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 171,
-      "sha256": "92ec568f1500ad720d8a537b34da9d8e672e60edca6c8b0c40ad3c7754a6714d"
+      "rows": 173,
+      "sha256": "5019c45dc5b19bb66bbad2ed07132d96abec0094d93bbc4da08b5f5e0b6d4b80"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -57,13 +57,13 @@
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
       "rows": 5516,
       "high": 321,
-      "medium": 4826,
-      "low": 369
+      "medium": 4822,
+      "low": 373
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
-      "rows": 47,
-      "high": 32,
+      "rows": 48,
+      "high": 33,
       "medium": 3,
       "low": 12
     },
@@ -76,16 +76,16 @@
     },
     "ArtexIoC_FileHash": {
       "description": "SHA256, SHA1 and MD5 hashes of ARTEX payloads and tooling",
-      "rows": 451,
-      "high": 422,
+      "rows": 477,
+      "high": 448,
       "medium": 8,
       "low": 21
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 197,
-      "high": 125,
-      "medium": 53,
+      "rows": 199,
+      "high": 126,
+      "medium": 54,
       "low": 19
     },
     "ArtexIoC_Artifact": {
@@ -298,9 +298,11 @@
       "https://www.huntress.com/blog/detecting-artex-intrusions"
     ],
     "Ido Naor (@IdoNaor1 / Security Joes)": [
+      "https://x.com/IdoNaor1/status/2138020455046934712",
       "https://x.com/IdoNaor1/status/2137669267763896479",
       "https://x.com/IdoNaor1/status/2137428188083130371",
-      "https://x.com/IdoNaor1/status/2137669270838358201"
+      "https://x.com/IdoNaor1/status/2137669270838358201",
+      "https://x.com/IdoNaor1/status/2138163948293595144"
     ],
     "InfraWatch": [
       "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
