@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "feeds": {
     "threatdefence_indicators": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/iocs/indicators.csv",
       "source": "ThreatDefence agentic-attack-detections",
       "licence": "MIT",
       "rows": 384,
-      "sha256": "77423b54699a44005aaecb3dbf420e399a64e09188b6b8a3e8ff73d6bd476271"
+      "sha256": "06a05b426cc0f1eaa703c06c4c62a0468e675d1216f08fc884095a8d935eff32"
     },
     "threatdefence_consoles": {
       "url": "https://raw.githubusercontent.com/ThreatDefence/agentic-attack-detections/main/exposure/consoles.csv",
@@ -26,15 +26,15 @@
       "url": "https://raw.githubusercontent.com/CipherCortex/artex-iocs/main/iocs.csv",
       "source": "CipherCortex artex-iocs",
       "licence": "MIT",
-      "rows": 8440,
-      "sha256": "9da0561a4b846541293f1f5c7bf9a7e8849dbb4827ed57a47dc728fd92b7994e"
+      "rows": 8465,
+      "sha256": "fd16c516c145818da5ec10b3d50e485fac8c80e146df6ccc7d3345a6168fd556"
     },
     "aof": {
       "url": "https://aof.s4.nz/data/user-agents.json",
       "source": "AOF User-Agent Tracker",
       "licence": "MIT",
-      "rows": 173,
-      "sha256": "5019c45dc5b19bb66bbad2ed07132d96abec0094d93bbc4da08b5f5e0b6d4b80"
+      "rows": 182,
+      "sha256": "4be459f68eb601cb8ddf85f59b869ecdd633098f9a4b498bab218e4164fa9fed"
     },
     "talos": {
       "url": "https://raw.githubusercontent.com/Cisco-Talos/IOCs/main/2026/11/artex-and-beyond.txt",
@@ -57,8 +57,8 @@
       "description": "IP addresses and ranges: ARTEX consoles, proxies, C2 and reported attack sources",
       "rows": 5516,
       "high": 321,
-      "medium": 4822,
-      "low": 373
+      "medium": 4819,
+      "low": 376
     },
     "ArtexIoC_Domain": {
       "description": "Domains used by ARTEX operators and payload hosting",
@@ -76,15 +76,15 @@
     },
     "ArtexIoC_FileHash": {
       "description": "SHA256, SHA1 and MD5 hashes of ARTEX payloads and tooling",
-      "rows": 477,
-      "high": 448,
+      "rows": 502,
+      "high": 473,
       "medium": 8,
       "low": 21
     },
     "ArtexIoC_UserAgent": {
       "description": "User agents sent by ARTEX agents (exact, prefix, suffix, contains or one-star glob)",
-      "rows": 199,
-      "high": 126,
+      "rows": 207,
+      "high": 134,
       "medium": 54,
       "low": 19
     },
@@ -117,7 +117,7 @@
     "marker not matchable": 37,
     "stock browser user agent": 1,
     "user agent too short": 2,
-    "user agent wildcard not matchable": 4
+    "user agent wildcard not matchable": 5
   },
   "reports": {
     "Abhi Security": [
@@ -299,10 +299,10 @@
     ],
     "Ido Naor (@IdoNaor1 / Security Joes)": [
       "https://x.com/IdoNaor1/status/2138020455046934712",
+      "https://x.com/IdoNaor1/status/2138591010175197449",
       "https://x.com/IdoNaor1/status/2137669267763896479",
       "https://x.com/IdoNaor1/status/2137428188083130371",
-      "https://x.com/IdoNaor1/status/2137669270838358201",
-      "https://x.com/IdoNaor1/status/2138163948293595144"
+      "https://x.com/IdoNaor1/status/2137669270838358201"
     ],
     "InfraWatch": [
       "https://infrawatch.com/blog/artex-us-government-servers-nemesiis",
